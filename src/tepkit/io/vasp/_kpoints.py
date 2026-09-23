@@ -1,5 +1,4 @@
 from enum import StrEnum
-from pathlib import Path
 from typing import Literal
 
 import numpy as np
@@ -8,6 +7,7 @@ from tepkit.cli import logger
 from tepkit.core.structure import abc_to_xyz
 from tepkit.io import StructuredTextFile, array_to_string
 from tepkit.utils.typing_tools import NumpyArray, NumpyArrayNx3, Self
+from tepkit.types import number
 
 
 class Kpoints(StructuredTextFile):
@@ -430,9 +430,6 @@ class LinemodeKpoints(Kpoints):
         )
 
 
-number = float | int
-
-
 class RegularKpoints(Kpoints):
 
     def __init__(
@@ -461,71 +458,28 @@ class RegularKpoints(Kpoints):
 
     @classmethod
     def from_vaspkit_style(cls, poscar, spacing=0.02, dim: int = 3):
-        from tepkit.io.vasp import Poscar
-
-        poscar = Poscar.from_auto(poscar)
-        b_lattice = poscar.reciprocal_lattice
         if dim not in [1, 2, 3]:
             raise ValueError("dim must be 1, 2, or 3.")
-        n_abc: list[int] = [1, 1, 1]  # Initialize k-mesh
-        for i in range(dim):
-            b = b_lattice[i]
-            b_length: float = float(np.linalg.norm(b))
-            n_abc[i] = max(1, round(b_length / (2 * np.pi * spacing)))
 
-        return cls(
-            n_abc=(n_abc[0], n_abc[1], n_abc[2]),
-            mode="Gamma",
-            comment=f"K-Spacing Value to Generate {dim}D K-Mesh: {spacing}",
-        )
-
-
-number = float | int
-
-
-class RegularKpoints(Kpoints):
-
-    def __init__(
-        self,
-        n_abc: tuple[int, int, int] = (1, 1, 1),
-        *,
-        comment: str = "KPOINTS",
-        mode: str | Kpoints.Mode = Kpoints.Mode.Gamma,
-        shift_abc: tuple[number, number, number] = (0, 0, 0),
-    ):
-        super().__init__()
-        self.comment: str = comment
-        self.mode: Kpoints.Mode = Kpoints.Mode(mode)
-        self.n_abc: tuple[int, int, int] = n_abc
-        self.shift_abc: tuple[number, number, number] = shift_abc
-
-    def to_string(self):
-        lines = [
-            self.comment,
-            "0",
-            str(self.mode),
-            " ".join(map(str, self.n_abc)),
-            " ".join(map(str, self.shift_abc)),
-        ]
-        return "\n".join(lines)
-
-    @classmethod
-    def from_vaspkit_style(cls, poscar, spacing=0.02, dim: int = 3):
         from tepkit.io.vasp import Poscar
 
+        # Read poscar
         poscar = Poscar.from_auto(poscar)
         b_lattice = poscar.reciprocal_lattice
-        if dim not in [1, 2, 3]:
-            raise ValueError("dim must be 1, 2, or 3.")
-        n_abc: list[int] = [1, 1, 1]  # Initialize k-mesh
-        for i in range(dim):
-            b = b_lattice[i]
-            b_length: float = float(np.linalg.norm(b))
-            n_abc[i] = max(1, round(b_length / (2 * np.pi * spacing)))
 
+        # Initialize k-mesh
+        n_abc: list[int] = [1, 1, 1]
+
+        # calculate k-mesh
+        for i in range(dim):
+            b_i = b_lattice[i]
+            b_i_length = float(np.linalg.norm(b_i))
+            n_abc[i] = max(1, round(b_i_length / (2 * np.pi * spacing)))  # n >= 1
+
+        # Return
         return cls(
             n_abc=(n_abc[0], n_abc[1], n_abc[2]),
-            mode="Gamma",
+            mode=Kpoints.Mode.Gamma,
             comment=f"K-Spacing Value to Generate {dim}D K-Mesh: {spacing}",
         )
 
@@ -538,7 +492,3 @@ class Ibzkpt(ExplicitKpoints):
     """
 
     default_file_name = "IBZKPT"
-
-
-if __name__ == "__main__":
-    pass

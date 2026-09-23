@@ -69,7 +69,7 @@ def get_bz_kpoints(
     :typer preview flag: --preview, -v
     :typer mode flag: --mode, -m
     """
-    poscar = Poscar.from_file(poscar)
+    poscar: Poscar = Poscar.from_file(poscar)
     kpoints = Kpoints.get_2d_bz_kpoints(
         b_lattice=poscar.get_reciprocal_lattice(with_2pi=False),
         density=density,
