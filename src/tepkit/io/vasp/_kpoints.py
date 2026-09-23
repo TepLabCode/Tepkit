@@ -149,18 +149,27 @@ class Kpoints(StructuredTextFile):
         )
 
         # Path (boundary polyline sampling)
+        # Get ordered boundary high-symmetry points for the requested BZ mode.
         df = hsps.get_boundary_df(mode=mode)
+        # Collect sampled Cartesian points along each boundary segment.
         xyz = []
+        # Use the first boundary-point norm as a reference length to scale per-segment sampling count.
         distance1 = np.linalg.norm(df.iloc[0]["k_xyz"])
         for i in range(1, len(df)):
+            # Consecutive boundary endpoints in Cartesian reciprocal space.
             xyz1 = df.iloc[i - 1]["k_xyz"]
             xyz2 = df.iloc[i]["k_xyz"]
+            # Segment length determines how many interpolation points to allocate.
             distance = np.linalg.norm(xyz2 - xyz1)
             num = int(distance / distance1 * edge_density) + 1
+            # Sample segment points; exclude endpoint to avoid duplicates between adjacent segments.
             xyz.append(np.linspace(start=xyz1, stop=xyz2, num=num, endpoint=False))
+        # Flatten all sampled segments into a single (N, 3) array.
         xyz = np.concatenate(xyz)
+        # Append the final boundary endpoint to close the full boundary path.
         xyz = np.append(xyz, [df.iloc[-1]["k_xyz"]], axis=0)
         abc = xyz_to_abc(xyz, b_lattice)
+        # Build edge-only k-points with zero weights.
         kpoints_edge = ExplicitKpoints(
             comment=f"Edge(density={edge_density})",
             mode=Kpoints.Mode.Fractional,
