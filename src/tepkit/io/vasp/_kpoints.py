@@ -12,6 +12,8 @@ from tepkit.types import number
 
 class Kpoints(StructuredTextFile):
     """
+    Base class for VASP KPOINTS-like structured files.
+
     Ref:
     - https://www.vasp.at/wiki/index.php/KPOINTS
     """
@@ -19,7 +21,7 @@ class Kpoints(StructuredTextFile):
     default_file_name = "KPOINTS"
 
     class Mode(StrEnum):
-        """The Enum of all supported KPOINTS modes"""
+        """Supported KPOINTS coordinate/generation modes."""
 
         # Automatic / 自动生成 k 点
         Automatic = "Automatic"  # Deprecated
@@ -33,12 +35,22 @@ class Kpoints(StructuredTextFile):
 
         @classmethod
         def from_string(cls, string: str) -> Self:
+            """
+            Parse mode text into a `Kpoints.Mode`.
+
+            Notes:
+            - VASP's `Reciprocal` is normalized to `Fractional`.
+            - Matching is case-insensitive.
+            """
             string = string.strip().capitalize()
             if string == "Reciprocal":
                 return cls.Fractional
             return cls(string)
 
         def to_pymatgen(self):
+            """
+            Convert this mode to pymatgen's `KpointsSupportedModes` enum value.
+            """
             from pymatgen.io.vasp.inputs import KpointsSupportedModes
 
             replace_dict = {
@@ -48,6 +60,7 @@ class Kpoints(StructuredTextFile):
             return KpointsSupportedModes[replace_dict.get(self.name, self.name)]
 
     def __init__(self):
+        """Initialize with default comment line."""
         super().__init__()
 
         self.comment: str = "KPOINTS"
@@ -63,6 +76,25 @@ class Kpoints(StructuredTextFile):
         unique: bool = False,
         grid: bool = False,
     ):
+        """
+        Generate explicit 2D Brillouin-zone k-points.
+
+        The output combines:
+        1) Interior fill points (weight=1), and
+        2) Boundary/path points (weight=0).
+
+        Args:
+            b_lattice: Reciprocal lattice basis vectors.
+            density: Interior sampling density; `0` means Gamma-only.
+            edge_density: Relative sampling density along BZ boundary segments.
+            scale: Slight shrink/expand factor for robust point-in-polygon checks.
+            mode: Sampling region style (`full` or `half`).
+            unique: If True, remove duplicated k-points after merge.
+            grid: Force the kpoints to be a grid.
+
+        Returns:
+            ExplicitKpoints: Combined fill + edge explicit k-points in fractional mode.
+        """
         from matplotlib.patches import Polygon
         from tepkit.core.high_symmetry_points import HighSymmetryPoints2D
         from tepkit.core.structure import xyz_to_abc
@@ -76,6 +108,7 @@ class Kpoints(StructuredTextFile):
         abc = []
         match density:
             case 0:
+                # Gamma-only point.
                 abc.append((0.0, 0.0, 0.0))
             case n if isinstance(n, int) and n > 0:
                 n = 2 * density + 1
@@ -92,6 +125,7 @@ class Kpoints(StructuredTextFile):
                         )
                     case _:
                         raise ValueError(f"Unknown style: {mode}.")
+                # Keep points that fall inside the BZ polygon.
                 for a in a_s:
                     for b in b_s:
                         if bz.contains_point((a / scale, b / scale)):
@@ -102,6 +136,7 @@ class Kpoints(StructuredTextFile):
                 )
         abc = np.array(abc)
         if grid:
+            # Force the kpoints to be a grid.
             a_s = np.linspace(start=min(abc[0]), stop=max(abc[0]), num=2 * n - 1)
             b_s = np.linspace(start=min(abc[1]), stop=max(abc[1]), num=n)
             pass
@@ -113,7 +148,7 @@ class Kpoints(StructuredTextFile):
             kpts_weights=[1] * len(abc),
         )
 
-        # Path
+        # Path (boundary polyline sampling)
         df = hsps.get_boundary_df(mode=mode)
         xyz = []
         distance1 = np.linalg.norm(df.iloc[0]["k_xyz"])
@@ -144,6 +179,8 @@ class Kpoints(StructuredTextFile):
 
 class ExplicitKpoints(Kpoints):
     """
+    Explicitly listed VASP KPOINTS.
+
     Ref:
     - https://www.vasp.at/wiki/index.php/KPOINTS
     """
@@ -152,9 +189,16 @@ class ExplicitKpoints(Kpoints):
         self,
         mode: str | Kpoints.Mode,
         kpts: NumpyArrayNx3[float] | list[list[float]],
-        kpts_weights: NumpyArray[float] | list[float],
+        kpts_weights: Literal[0] | NumpyArray[float] | list[float],
         comment: str = "KPOINTS",
     ):
+        """
+        Args:
+            mode: Coordinate mode (`Cartesian` or `Fractional`/`Reciprocal`).
+            kpts: Nx3 k-point coordinates.
+            kpts_weights: Length-N weights, or integer `0` to broadcast all zeros.
+            comment: Header line for serialized file.
+        """
         super().__init__()
         self.comment = comment
         self.coordinates_mode: Kpoints.Mode = Kpoints.Mode.from_string(mode)
@@ -179,10 +223,16 @@ class ExplicitKpoints(Kpoints):
 
     @property
     def num_kpts(self) -> int:
+        """Number of explicit k-points."""
         return len(self.kpts)
 
     @property
     def df(self):
+        """
+        Return k-points as a DataFrame in Cartesian xyz with weight column.
+
+        Requires `self.b_lattice` when current coordinate mode is fractional.
+        """
         import pandas as pd
 
         if self.coordinates_mode == self.Mode.Cartesian:
@@ -211,7 +261,7 @@ class ExplicitKpoints(Kpoints):
     @classmethod
     def from_string(cls, string: str) -> Self:
         """
-        从字符串中读取结构化数据。
+        Parse explicit KPOINTS text into an `ExplicitKpoints` object.
         """
         lines = [line.strip() for line in string.splitlines()]
         comment = lines[0]
@@ -272,6 +322,9 @@ class ExplicitKpoints(Kpoints):
         )
 
     def to_string(self):
+        """
+        Serialize to VASP explicit KPOINTS text format.
+        """
         kpts_lines = []
         for i, kpt in enumerate(self.kpts):
             weight = self.kpts_weights[i]
@@ -291,6 +344,9 @@ class ExplicitKpoints(Kpoints):
         return "\n".join(blocks)
 
     def get_pymatgen_kpoints(self):
+        """
+        Convert to pymatgen `Kpoints` object.
+        """
         from pymatgen.io.vasp import Kpoints as PymatgenKpoints
         from pymatgen.io.vasp.inputs import KpointsSupportedModes
 
@@ -313,6 +369,9 @@ class ExplicitKpoints(Kpoints):
         )
 
     def __add__(self, other):
+        """
+        Concatenate two explicit k-point sets with the same coordinate mode.
+        """
         if self.coordinates_mode != other.coordinates_mode:
             raise ValueError(
                 "The coordinates mode of the two kpoints should be the same."
@@ -326,6 +385,12 @@ class ExplicitKpoints(Kpoints):
         return result
 
     def plot(self, ax=None, show=False, save_path=None):
+        """
+        Plot 2D Brillouin zone and explicit k-points.
+
+        Requires:
+            `self.b_lattice` to be set.
+        """
         from matplotlib import pyplot as plt
         from tepkit.utils.mpl_tools.plotters import (
             BrillouinZone2DPlotter,
@@ -350,9 +415,13 @@ class ExplicitKpoints(Kpoints):
         return ax
 
     def show(self):
+        """Convenience wrapper to show the k-point plot immediately."""
         self.plot(show=True)
 
     def unique(self):
+        """
+        Remove duplicated k-points while preserving first occurrence order.
+        """
         _, idx = np.unique(self.kpts, axis=0, return_index=True)
         idx = np.sort(idx)
         self.kpts = self.kpts[idx]
@@ -361,6 +430,7 @@ class ExplicitKpoints(Kpoints):
 
 
 class LinemodeKpoints(Kpoints):
+    """Line-mode KPOINTS representation for band-structure style paths."""
 
     def __init__(
         self,
@@ -370,6 +440,14 @@ class LinemodeKpoints(Kpoints):
         kpts_comments: list[str] | None = None,
         comment: str = "KPOINTS",
     ):
+        """
+        Args:
+            kpts_per_segment: Number of interpolated points per path segment.
+            mode: Coordinate mode (currently only fractional parsing supported).
+            kpts: Path endpoint coordinates.
+            kpts_comments: Optional labels/comments per path point.
+            comment: Header line for serialized file.
+        """
         super().__init__()
         self.kpts_per_segment = kpts_per_segment
         self.comment = comment
@@ -383,7 +461,7 @@ class LinemodeKpoints(Kpoints):
     @classmethod
     def from_string(cls, string: str) -> Self:
         """
-        从字符串中读取结构化数据。
+        Parse line-mode KPOINTS text into a `LinemodeKpoints` object.
         """
         lines = [line.strip() for line in string.splitlines()]
         comment = lines[0]
@@ -431,6 +509,7 @@ class LinemodeKpoints(Kpoints):
 
 
 class RegularKpoints(Kpoints):
+    """Regular (Gamma/Monkhorst) mesh KPOINTS representation."""
 
     def __init__(
         self,
@@ -440,6 +519,13 @@ class RegularKpoints(Kpoints):
         mode: str | Kpoints.Mode = Kpoints.Mode.Gamma,
         shift_abc: tuple[number, number, number] = (0, 0, 0),
     ):
+        """
+        Args:
+            n_abc: Mesh subdivisions along reciprocal a/b/c.
+            comment: Header line for file.
+            mode: Mesh mode (`Gamma` or `Monkhorst`).
+            shift_abc: Mesh shifts along reciprocal a/b/c.
+        """
         super().__init__()
         self.comment: str = comment
         self.mode: Kpoints.Mode = Kpoints.Mode(mode)
@@ -447,6 +533,7 @@ class RegularKpoints(Kpoints):
         self.shift_abc: tuple[number, number, number] = shift_abc
 
     def to_string(self):
+        """Serialize regular-mesh KPOINTS to VASP text format."""
         lines = [
             self.comment,
             "0",
@@ -458,6 +545,17 @@ class RegularKpoints(Kpoints):
 
     @classmethod
     def from_vaspkit_style(cls, poscar, spacing=0.02, dim: int = 3):
+        """
+        Create a Gamma-centered regular mesh using a VASPKIT-like spacing rule.
+
+        Args:
+            poscar: POSCAR path/object accepted by `Poscar.from_auto`.
+            spacing: Target reciprocal spacing magnitude.
+            dim: Dimensionality to mesh (1, 2, or 3).
+
+        Returns:
+            RegularKpoints: Mesh with `n_abc` inferred from reciprocal lengths.
+        """
         if dim not in [1, 2, 3]:
             raise ValueError("dim must be 1, 2, or 3.")
 
@@ -486,6 +584,8 @@ class RegularKpoints(Kpoints):
 
 class Ibzkpt(ExplicitKpoints):
     """
+    IBZKPT representation (inherits explicit k-point behavior).
+
     Ref:
     - https://www.vasp.at/wiki/index.php/KPOINTS
     - https://www.vasp.at/wiki/index.php/IBZKPT
