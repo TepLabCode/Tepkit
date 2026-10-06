@@ -148,7 +148,7 @@ class V(OmegaLengthFile):
 
     def calculate_speed(self):
         """
-        增加 ("Frequency", "THz") 列
+        Calculate the speed data and add the ("speed", "km/s", "-") column.
         """
         df = self.df
         vx = df[("velocity", "km/s", "x")]
@@ -223,7 +223,7 @@ class W(OmegaParalleledFile, SubdirFile):
         super().__init__()
         self.omega = omega
 
-    def plot(self, ax, direction, x_unit="rad/ps", colors=None, group="111n"):
+    def plot(self, ax, direction=None, x_unit="rad/ps", colors=None, group="111n"):
         if self.omega is None:
             raise ValueError("omega is not set")
         x_table = self.omega.get_values(unit=x_unit)
@@ -264,3 +264,15 @@ class WP3(OmegaParalleledFile, SubdirFile):
         "quantity": ["Angular Frequency"] + ["WP3"],
         "unit": ["rad/ps"] + ["ps^4 rad^-4"],
     }
+
+    def __init__(self, omega: Omega = None):
+        super().__init__()
+        self.omega = omega
+
+    def plot(self, ax, direction=None, x_unit="rad/ps", colors=None, group="111n"):
+        if self.omega is None:
+            raise ValueError("omega is not set")
+        x_table = self.omega.get_values(unit=x_unit)
+        ys = self.df.iloc[:, 1]
+        y_table = ys.values.squeeze().reshape(x_table.shape, order="F")
+        self.omega.plot_with(ax, y_table, x_unit=x_unit, colors=colors, group=group)
