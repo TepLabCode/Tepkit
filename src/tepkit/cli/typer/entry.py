@@ -1,8 +1,8 @@
+import os
 import sys
 from importlib import import_module
 
 import typer
-from typer import rich_utils
 from tepkit.cli import logger
 from tepkit.cli.typer.app import app
 from tepkit.cli.typer.commands_data import builtin_commands_data, builtin_groups_data
@@ -66,7 +66,7 @@ def add_groups_to_app(
         group_name = " | ".join(group["group_names"])
         group_help = group.get("group_help", "")
         group_module = group.get("group_module", None) or parent_group_module
-        sub_grouops = group.get("sub_groups", [])
+        sub_groups = group.get("sub_groups", [])
         sub_commands = group.get("sub_commands", [])
         group_kwargs = group.get("kwargs", {})
         # Create Group
@@ -84,7 +84,7 @@ def add_groups_to_app(
         )
         results.append(this_app)
         # Add Sub Groups and Commands
-        add_groups_to_app(this_app, sub_grouops, parent_group_module=group_module)
+        add_groups_to_app(this_app, sub_groups, parent_group_module=group_module)
         if not skip_add_commands:
             add_commands_to_app(
                 this_app, sub_commands, parent_group_module=group_module
@@ -93,6 +93,8 @@ def add_groups_to_app(
 
 
 def adjust_typer():
+    from typer import rich_utils
+
     rich_utils.STYLE_HELPTEXT = ""
     rich_utils.STYLE_OPTIONS_PANEL_BORDER = ""
     rich_utils.STYLE_COMMANDS_PANEL_BORDER = ""
@@ -103,11 +105,18 @@ def main():
     logger.debug("Starting Tepkit ...")
     groups_data = builtin_groups_data
     commands_data = builtin_commands_data
-    skip_add_commands = False
+    args = sys.argv[1:]
+    info_only = len(args) == 1 and args[0] in ROOT_OPTION_FLAGS
+    # Shell completion can request nested commands with an empty argv.
+    root_only = (not args or args in (["-h"], ["--help"]) or info_only) and not any(
+        name.startswith("_") and name.endswith("_COMPLETE") and value
+        for name, value in os.environ.items()
+    )
     subcommand = None
-    if len(sys.argv) == 1:
-        skip_add_commands = True
-    else:
+    if root_only:
+        # Root help only needs each group's name, help text and Typer settings.
+        groups_data = [dict(group, sub_groups=[], sub_commands=[]) for group in groups_data]
+    elif args:
         subcommand = get_requested_subcommand(sys.argv)
         if subcommand is not None:
             # print(subcommand)
@@ -119,7 +128,7 @@ def main():
                     break
             else:
                 logger.debug(f"Unknown subcommand: {subcommand}")
-    sub_apps = add_groups_to_app(app, groups_data, skip_add_commands=skip_add_commands)
+    sub_apps = add_groups_to_app(app, groups_data, skip_add_commands=not args)
     add_commands_to_app(app, commands_data)
     if subcommand in ["c99", "custom"]:
         from tepkit.cli.typer.app import custom_warning
@@ -128,7 +137,8 @@ def main():
         custom_app = sub_apps[-1]
         add_commands_to_app(custom_app, custom_commands_data)
         custom_app.callback(invoke_without_command=True)(custom_warning)
-    adjust_typer()
+    if not (root_only and info_only):
+        adjust_typer()
     app(windows_expand_args=False)
 
 

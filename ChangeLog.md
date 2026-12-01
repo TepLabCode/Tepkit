@@ -1,5 +1,11 @@
 # Change Log
 
+## 0.2.5 (Unreleased)
+
+### CLI Changes
+
+- Speed up `tepkit` with no arguments and standalone `--help` (`-h`), `--version` (`-v`), and `--where` (`-w`) by skipping subcommand imports.
+
 ## 0.2.4 (2026-12-01)
 
 ### CLI Changes
