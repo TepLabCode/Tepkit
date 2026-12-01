@@ -89,6 +89,14 @@ class Control(StructuredTextFile):
         self.data["parameters"]["maxiter"] = int(value)
 
     @property
+    def eps(self):
+        return self.data["parameters"]["eps"]
+
+    @eps.setter
+    def eps(self, value: float):
+        self.data["parameters"]["eps"] = float(value)
+
+    @property
     def temperature(self):
         return self.data["parameters"].get("T")
 
