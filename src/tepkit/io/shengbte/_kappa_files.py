@@ -48,9 +48,20 @@ class KappaTensorVsT(TemperatureLengthFile, KappaEtcMixin):
         "direction": EMPTY_INDEX + T3D_INDICES + EMPTY_INDEX,
     }
 
-    def plot(self, ax, direction, color="blue"):
+    def plot(
+        self,
+        ax,
+        direction,
+        color="blue",
+        label: str | None = None,
+    ):
         df = self.df
-        ax.plot(df["T"], df[("kappal", "W/(m*K)", direction)], color=color)
+        ax.plot(
+            df["T"],
+            df[("kappal", "W/(m*K)", direction)],
+            color=color,
+            label=label,
+        )
         ax.scatter(
             df["T"],
             df[("kappal", "W/(m*K)", direction)],
@@ -114,12 +125,15 @@ class CumulativeKappaTensor(NticksLengthFile, SubdirFile, KappaEtcMixin):
         self.df[f"fit-kappal", "W/(m*K)", direction] = fitted_kappal
         return fitted_kappal
 
-    def plot(self, ax, direction, fit=False, x0=False, color="blue"):
+    def plot(
+        self, ax, direction, fit=False, x0=False, color="blue", label: str | None = None
+    ):
         df = self.df
         ax.plot(
             df["MFP"],
             df[("kappal", "W/(m*K)", direction)],
             color=color,
+            label=label,
         )
         if fit:
             self.calculate_fitted_kappal(direction)
@@ -160,7 +174,14 @@ class CumulativeKappaVsOmegaTensor(NticksLengthFile, SubdirFile, KappaEtcMixin):
         "direction": EMPTY_INDEX + T3D_INDICES,
     }
 
-    def plot(self, ax, direction, y_unit="rad/ps", color="blue"):
+    def plot(
+        self,
+        ax,
+        direction,
+        y_unit="rad/ps",
+        color="blue",
+        label: str | None = None,
+    ):
         df = self.df
         match y_unit:
             case "rad/ps":
@@ -176,4 +197,5 @@ class CumulativeKappaVsOmegaTensor(NticksLengthFile, SubdirFile, KappaEtcMixin):
             xs,
             ys,
             color=color,
+            label=label,
         )
