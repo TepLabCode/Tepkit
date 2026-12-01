@@ -220,6 +220,10 @@ class Figure:
             self.fig.set_dpi(dpi)
         plt.show()
 
+    def close(self) -> None:
+        """Close this figure and unregister it from Matplotlib's pyplot manager."""
+        plt.close(self.fig)
+
 
 if __name__ == "__main__":
     pass
