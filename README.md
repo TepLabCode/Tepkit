@@ -86,10 +86,16 @@ python --version
 
 ### Step 2 — Install Tepkit
 
-#### *Method A: Form PyPI* (Recommended)
+#### *Method A: From PyPI* (Recommended)
 
 ```bash
 pip install tepkit
+```
+
+If installation fails with `NumPy requires GCC >= x.x`, retry with a preference for prebuilt wheels:
+
+```bash
+pip install --prefer-binary tepkit
 ```
 
 #### *Method B: From GitHub*
