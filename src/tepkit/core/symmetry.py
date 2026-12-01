@@ -288,9 +288,9 @@ class LayerGroup:
         sym_prec: float = 1e-5,
     ):
         import dataclasses
-        from spglib.spglib import get_symmetry_layerdataset, get_symmetry_dataset
+        from spglib import get_layergroup, get_symmetry_dataset
 
-        data = get_symmetry_layerdataset(
+        data = get_layergroup(
             cell,
             aperiodic_dir=aperiodic_axis,
             symprec=sym_prec,

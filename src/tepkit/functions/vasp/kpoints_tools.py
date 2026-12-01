@@ -58,9 +58,20 @@ def get_bz_kpoints(
     save_path: str = "KPOINTS",
     preview: bool = False,
     mode: str = "half",
+    unique: bool = False,
+    grid: bool = False,
 ):
     """
     Generate the KPOINTS file covering the 2D Brillouin zone.
+
+    :param poscar: Path to the POSCAR file used to obtain the reciprocal lattice.
+    :param density: Interior sampling density. Use 0 to sample only Gamma in the interior.
+    :param edge_density: Relative sampling density along Brillouin-zone boundary segments.
+    :param save_path: Output path for the explicit KPOINTS file.
+    :param preview: Save a plot of the k-points to <save_path>.png.
+    :param mode: Sampling region ("full" or "half" Brillouin zone).
+    :param unique: Remove duplicate k-points after merging interior and boundary points.
+    :param grid: Request a regular grid of k-points.
 
     :typer poscar flag: --poscar, -p
     :typer density flag: --density, -d
@@ -68,13 +79,17 @@ def get_bz_kpoints(
     :typer save_path flag: --save-path, -s
     :typer preview flag: --preview, -v
     :typer mode flag: --mode, -m
+    :typer unique flag: --unique, -u
+    :typer grid flag: --grid, -g
     """
-    poscar = Poscar.from_file(poscar)
+    poscar: Poscar = Poscar.from_file(poscar)
     kpoints = Kpoints.get_2d_bz_kpoints(
         b_lattice=poscar.get_reciprocal_lattice(with_2pi=False),
         density=density,
         edge_density=edge_density,
         mode=mode,
+        unique=unique,
+        grid=grid,
     )
     kpoints.to_file(save_path)
     logger.c.info(

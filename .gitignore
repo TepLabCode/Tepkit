@@ -15,3 +15,4 @@ _beta_*
 _dev_*
 _bak_*
 *.bak
+src/tepkit/tepkit.develop.config.toml

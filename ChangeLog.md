@@ -1,6 +1,28 @@
 # Change Log
 
-## 0.2.3
+## 0.2.4 (2026-12-01)
+
+### CLI Changes
+
+- Add `--unique` (`-u`) and `--grid` (`-g`) to `tepkit vasp get-bz-kpoints`.
+
+### Core Changes
+
+- Add `WP3.plot()` to plot the ShengBTE three-phonon weighted phase space against frequency.
+- Add `Control.eps` to read and set the ShengBTE `eps` parameter.
+- Add an optional `label` for the main curve in `KappaTensorVsT.plot()`, `CumulativeKappaTensor.plot()`, and `CumulativeKappaVsOmegaTensor.plot()`.
+- Add `Figure.close()` to close the underlying Matplotlib figure.
+
+### Bug Fixes
+
+- Fix layer-group detection with spglib 2.7.0 by using `spglib.get_layergroup()`, which also works with spglib 2.6.0.
+
+### Miscellaneous
+
+- Expand the VASP KPOINTS API documentation and remove the duplicate `RegularKpoints` class definition.
+- Add a weighted phase-space plot to the ShengBTE plotting example.
+
+## 0.2.3 (2026-08-29)
 
 ### CLI Changes
 

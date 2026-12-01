@@ -9,6 +9,7 @@ from tepkit.io.shengbte import (
     Omega,
     V,
     W,
+    WP3,
 )
 from tepkit.io.vasp import Poscar
 from tepkit.utils.colors import tepkit_colors
@@ -107,7 +108,22 @@ plt.yscale("log")
 plt.xlim(0, 4.5)
 plt.ylim(1e-4, 1e3)
 plt.grid(True)
-w.plot(figure.ax, direction="speed", x_unit="THz", colors=colors, group="ztlo")
+w.plot(figure.ax, x_unit="THz", colors=colors, group="ztlo")
 figure.set_locator("y", "half-log", minor=True)
 figure.add_legend(font_size=6)
 figure.save("Frequency-ScatteringRate-300K.png")
+
+# WP3 (Weighted phase space)
+wp3 = WP3.from_dir(job_dir, t=300)
+wp3.omega = omega
+figure = Figure(height=0.8)
+plt.xlabel("Frequency (THz)")
+plt.ylabel(R"Weighted Phase Space (ps${^4}$/rad$^{4}$)")
+plt.yscale("log")
+plt.xlim(0, 4.5)
+plt.ylim(1e-4, 1e3)
+plt.grid(True)
+wp3.plot(figure.ax, x_unit="THz", colors=colors, group="ztlo")
+figure.set_locator("y", "half-log", minor=True)
+figure.add_legend(font_size=6)
+figure.save("Frequency-3PhWeightedPhaseSpace-300K.png")
