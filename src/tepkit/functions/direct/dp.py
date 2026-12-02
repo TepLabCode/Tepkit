@@ -74,7 +74,7 @@ def dp(
     if not Path(config).exists():
         print_panel(
             f"Input file [blue]`{config}`[/blue] not found.\n"
-            f"You can run [bright_cyan]`tepkit dp --init`[/bright_cyan] to get a input file template.",
+            f"You can run [bright_cyan]`tepkit others dp --init`[/bright_cyan] to get an input file template.",
             preset="error",
         )
         quit()

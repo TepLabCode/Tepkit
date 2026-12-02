@@ -248,8 +248,6 @@ class _BandContourPlotter(Plotter):
 
 _presets = {
     "none": {},
-    # Automatically recognize symmetry
-    "auto": {},
     # Plane group
     "p2mm": {
         "xyz_matrices": {
@@ -508,19 +506,12 @@ def band_contour(
     # Process `preset`
     preset = preset.lower()
     bravais_lattice_2d = None
-    match preset:
-        case "none":
-            pass
-        case "basic":
-            pass
-        case x if x in _presets.keys():
-            pass
-        case "auto":
-            bravais_lattice_2d = BravaisLattice2D.from_poscar(poscar, sym_prec=sym_prec)
-            preset = bravais_lattice_2d.to_string("short")
-        case _:
-            bravais_lattice_2d = BravaisLattice2D.from_string(preset)
-            preset = bravais_lattice_2d.to_string("short")
+    if preset == "auto":
+        bravais_lattice_2d = BravaisLattice2D.from_poscar(poscar, sym_prec=sym_prec)
+    elif preset in BravaisLattice2D.keys():
+        bravais_lattice_2d = BravaisLattice2D.from_string(preset)
+    if bravais_lattice_2d is not None:
+        preset = bravais_lattice_2d.name
     preset = _presets[preset]
 
     # Data Symetrization / 数据对称化

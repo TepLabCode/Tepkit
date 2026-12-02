@@ -1,4 +1,4 @@
-# You can create this file by `tepkit dp --init`
+# You can create this file by `tepkit others dp --init`
 [input]
 dimension   = 2     # 2 or 3
 temperature = 300   # Unit: K
@@ -18,7 +18,7 @@ method = "lang"  # "lang" / "lang_simplified" / "dp_2d"
 
 [input.3D]
 data = """
-Direction  Carrier  E_1       C_2D      m_eff
+Direction  Carrier  E_1       C_3D      m_eff
 x          e        NaN       NaN       NaN
 x          h        NaN       NaN       NaN
 y          e        NaN       NaN       NaN
