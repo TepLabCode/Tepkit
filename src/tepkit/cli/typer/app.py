@@ -17,14 +17,12 @@ from tepkit.config import get_config
 
 config = get_config()
 
-# 在 Typer 实际使用的 Click 实现上统一整数的默认 metavar。
+# 仅为 Typer 0.26 之前的版本调整整数标签，较新版本保留原生类型显示。
 typer_major_minor = tuple(int(part) for part in typer.__version__.split(".")[:2])
-if typer_major_minor >= (0, 26):
-    from typer._click.types import IntParamType
-else:
+if typer_major_minor < (0, 26):
     from click.types import IntParamType
 
-IntParamType.name = "INT"
+    IntParamType.name = "INT"
 
 # 创建 Typer 对象
 app = typer.Typer(
