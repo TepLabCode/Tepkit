@@ -135,7 +135,10 @@ def docstring_to_typer(func):
         doc_parts += [
             "",
             "─" * 30,
-            docstring.long_description,
+            "\n".join(
+                line for line in docstring.long_description.splitlines()
+                if line.strip() not in {"[zh-CN]", "[/zh-CN]"}
+            ),
         ]
     # Reassign `__doc__`
     func.__doc__ = "\n".join(doc_parts)

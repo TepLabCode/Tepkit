@@ -12,6 +12,7 @@ def abc_to_xyz(
     
     [zh-CN]
     将分数坐标转换为笛卡尔坐标。
+    [/zh-CN]
     
     :param abc: Fractional coordinates.
     :param lattice: Lattice matrix.
@@ -40,6 +41,7 @@ def xyz_to_abc(
     
     [zh-CN]
     将笛卡尔坐标转换为分数坐标。
+    [/zh-CN]
     
     :param xyz: Cartesian coordinates.
     :param lattice: Lattice matrix.

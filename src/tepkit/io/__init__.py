@@ -164,7 +164,11 @@ class StructuredTextFile(TextFile):
     @classmethod
     def from_file(cls, path: PathLike) -> Self:
         """
-        从文件中读取文本，然后调用 from_string 读取数据。
+        Read the file as text and parse its contents with ``from_string``.
+
+        [zh-CN]
+        从文件中读取文本，然后调用 ``from_string`` 解析数据。
+        [/zh-CN]
         """
         if not Path(path).is_file():
             raise FileNotFoundError(f"File {path} is not a file.")

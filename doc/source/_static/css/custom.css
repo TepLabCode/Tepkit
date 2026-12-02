@@ -2,10 +2,48 @@ html[data-theme=light] {
    --pst-color-table-heading-bg: #EEE;
    }
 
+html:not(.show-zh-notes) .zh-cn-note {
+    display: none;
+}
 
-.table thead tr {
-    border-bottom: 1px solid #DDD;
+.header-article-items .header-article-items__end {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.zh-note-toggle {
+    margin: 0;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+@media (max-width: 360px) {
+    .zh-note-toggle:not([hidden]) {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0;
+        font-size: 0.8rem;
     }
+
+    .zh-note-toggle .form-check-input {
+        margin: 0;
+    }
+}
+
+
+.bd-article table {
+    --table-outline: 1px solid var(--pst-color-border);
+    --pst-color-table-row-zebra-low-bg: transparent;
+    --pst-color-table-row-zebra-high-bg: transparent;
+    border: var(--table-outline);
+}
+
+.bd-article table > thead > tr,
+.bd-article table > thead > tr > :is(th, td) {
+    border-bottom: var(--table-outline);
+}
 
 h1 {
     padding-bottom: 13px;
@@ -16,10 +54,6 @@ h2 {
     padding-bottom: 9px;
     border-bottom: 2px solid #CCC;
     }
-
-.table thead tr:last-child {
-    border-bottom: 2px solid #AAE;
-   }
 
 dt {
    font-weight: unset;
@@ -51,4 +85,44 @@ code {
 
 dt {
    display: block;
+}
+
+/* Dotted Python names and long index entries need breaks inside a word. */
+.bd-article,
+.indextable a,
+.indextable code,
+.prev-next-area .prev-next-title,
+.bd-sidebar-secondary .nav-link {
+    overflow-wrap: anywhere;
+}
+
+.bd-article .sig .pre,
+.bd-article :not(pre) > code .pre,
+.indextable code,
+.bd-sidebar-secondary code .pre {
+    white-space: normal;
+}
+
+.bd-article div.math {
+    display: block;
+    overflow-x: auto;
+}
+
+.bd-article div.math > math {
+    width: max-content;
+    margin-inline: auto;
+}
+
+.bd-article div.math > .eqno {
+    float: right;
+}
+
+@media (max-width: 575px) {
+    .genindextable tr {
+        display: grid;
+    }
+
+    .genindextable td {
+        width: auto !important; /* Sphinx sets column widths inline. */
+    }
 }

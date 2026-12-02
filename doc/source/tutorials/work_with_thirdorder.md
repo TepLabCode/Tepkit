@@ -1,5 +1,13 @@
 # Work with thirdorder
 
+```{admonition} thirdorder 2.0
+:class: note
+
+thirdorder 2.0 is a Python package for computing third-order force constants from forces on displaced supercells. It includes three command-line tools: `thirdorder-vasp`, `thirdorder-espresso`, and `thirdorder-castep`. Each provides `sow` to generate displaced supercells and `reap` to compute force constants from the resulting forces.
+
+The instructions below cover thirdorder 1.x. For version 2.0, see the [official release announcement](https://www.shengbte.org/announcements/thirdorder-py-v2-0-0-released) and the [Bitbucket repository](https://bitbucket.org/sousaw/thirdorder).
+```
+
 `thirdorder` was originally developed based on Python2.  
 Some of its contents have become less compatible with Python3.  
 **Tepkit** provides some ways to make thirdorder more suitable for the current environment.
@@ -16,7 +24,7 @@ In addition, our script can automatically obtain the pathes of the `spglib` libr
 
 How to use the scripts:
 
-1. Download the lastest released version of thirdorder from the [release page](https://bitbucket.org/sousaw/thirdorder/downloads/?tab=tags), and extract it. **Or** clone the repository (`git clone https://bitbucket.org/sousaw/thirdorder.git`) to your local machine.
+1. Download a thirdorder 1.x release from the [release page](https://bitbucket.org/sousaw/thirdorder/downloads/?tab=tags) and extract it, or clone the repository and check out the corresponding 1.x tag.
 2. Replace the original `setup.py` and `cthirdorder_core.pxd` file with the ones by Tepkit.
 3. Install the required packages of thirdorder by the command `pip install -r requirements.txt`.
 4. Install thirdorder by the command `python setup.py install`.
@@ -29,7 +37,7 @@ How to use the scripts:
 import spglib
 import os
 spglib_dll_dir = os.path.dirname(spglib.__file__)
-os.add_dll_directory(spglib_dll_dir)
+spglib_dll_handle = os.add_dll_directory(spglib_dll_dir)
 import thirdorder_core
 ```
 **For Linux:**
@@ -43,25 +51,16 @@ ctypes.cdll.LoadLibrary(libsymspg_so_path)
 import thirdorder_core
 ```
 
-You can also manually add the path of the required file [^2] to the environment variables, 
-
-For linux:
+On Linux, you can also add the directory containing the shared library [^2]
+to the loader search path before starting Python.
 
 ```bash
 export LD_LIBRARY_PATH=/path/to/spglib/lib:$LD_LIBRARY_PATH
 ```
 
-For Windows:
-
-- TODO
-
-
-So that you can import thirdorder_core directly:
-
-
-```
-import thirdorder_core
-```
+On Windows, use the Python snippet above before importing `thirdorder_core`
+in each new process. Keep the handle returned by `os.add_dll_directory` open
+while the DLL is needed.
 
 
 ## Run
@@ -110,20 +109,24 @@ tepkit thirdorder check_dupl --dir jobs
 
 ### Step 4 - Run Jobs
 
-TODO
+Run a static VASP force calculation in each `jobs/job-*` directory using
+your usual VASP launcher or batch scheduler. Each job uses its own displaced
+`POSCAR` and the common `INCAR`, `KPOINTS`, and `POTCAR` from step 2.
+Before collecting the results, check that every displacement has a completed
+`vasprun.xml` with forces.
 
 ### Step 5 - Get Results
 
 Original command:
 
 ```bash
-find job* -name vasprun.xml | sort -n | python thirdorder_vasp.py reap 3 3 1 -3
+find jobs/job-* -name vasprun.xml | sort | python thirdorder_vasp.py reap 3 3 1 -3
 ```
 
 Tepkit command:
 
 ```bash
-tepkit thirdorder vasp_reap -a 3 3 1 -3 --pattern job*
+tepkit thirdorder vasp_reap -a 3 3 1 -3 --from ./jobs
 ```
 
 [^1]: [distutils — Building and installing Python modules — Python 3.13.2 documentation](https://docs.python.org/3/library/distutils.html)

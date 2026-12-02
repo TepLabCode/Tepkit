@@ -116,7 +116,10 @@ class _BandContourPlotter(Plotter):
     def plot_tricontour(self, ax, *, colors, linewidths):
         """
         Plot the tricontour of the data.
+
+        [zh-CN]
         绘制二维等高线。
+        [/zh-CN]
         """
         return ax.tricontour(
             self.x, self.y, self.e,
@@ -129,7 +132,10 @@ class _BandContourPlotter(Plotter):
     def plot_tricontourf(self, ax, *, cmap=None, levels=256):
         """
         Plot the tricontourf of the data.
+
+        [zh-CN]
         绘制二维热力图。
+        [/zh-CN]
         """
         data_layer = ax.tricontourf(
             self.x, self.y, self.e,
@@ -142,7 +148,10 @@ class _BandContourPlotter(Plotter):
     def plot_tripcolor(self, ax):
         """
         Plot the tripcolor of the data.
+
+        [zh-CN]
         绘制二维三角面图。
+        [/zh-CN]
         """
         data_layer = ax.tripcolor(
             self.x, self.y, self.e,
@@ -154,7 +163,10 @@ class _BandContourPlotter(Plotter):
     def plot_colorbar(self, figure):
         """
         Plot the colorbar of the figure.
+
+        [zh-CN]
         绘制颜色条。
+        [/zh-CN]
         """
         # Create Colorbar
         colorbar_kwargs = self.config["colorbar_settings"]["colorbar_kwargs"]

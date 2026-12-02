@@ -3,6 +3,7 @@ Load Tepkit configuration files.
 
 [zh-CN]
 加载并合并 Tepkit 配置文件。
+[/zh-CN]
 """
 
 import tomllib
@@ -21,6 +22,7 @@ def merge_dict(base: dict, override: dict) -> dict:
     
     [zh-CN]
     递归合并两个字典。
+    [/zh-CN]
     
     :param base: Base mapping.
     :param override: Override mapping.
@@ -48,6 +50,7 @@ class ConfigLoader:
     
     [zh-CN]
     从包目录和项目目录的 TOML 文件加载配置数据。
+    [/zh-CN]
     
     """
 
@@ -94,6 +97,7 @@ def get_config() -> dict:
     
     [zh-CN]
     返回合并后的 Tepkit 配置。
+    [/zh-CN]
     
     :return: Merged config.
     

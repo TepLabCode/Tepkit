@@ -32,4 +32,16 @@ For more detail, please check: [tepkit.utils.mpl_tools.Figure](/autoapi/tepkit/u
 
 ## Plotter
 
-TODO
+To draw a two-dimensional lattice, pass its two basis vectors to
+`Lattice2DPlotter` and draw on a Matplotlib axes. This example shows a square
+lattice with unit spacing.
+
+```python
+import matplotlib.pyplot as plt
+from tepkit.utils.mpl_tools.plotters.lattice_plotter import Lattice2DPlotter
+
+fig, ax = plt.subplots()
+Lattice2DPlotter(va=(1, 0), vb=(0, 1)).plot(ax)
+ax.set_aspect("equal")
+plt.show()
+```

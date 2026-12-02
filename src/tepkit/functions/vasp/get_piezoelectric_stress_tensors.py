@@ -13,6 +13,7 @@ def get_piezoelectric_stress_tensors(
 
     [zh-CN]
     从 OUTCAR 获取压电应力张量。
+    [/zh-CN]
 
     :typer only_xy flag: --only-xy
     """

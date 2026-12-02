@@ -10,7 +10,11 @@ Colormap = ListedColormap | LinearSegmentedColormap | str
 
 def get_colormap(style: str) -> Colormap:
     """
-    根据名称返回 Colormap
+    Return the colormap for a named Tepkit style, or pass through the name.
+
+    [zh-CN]
+    根据风格名称返回 Tepkit 色图；若名称未在 Tepkit 中定义，则原样返回。
+    [/zh-CN]
     """
     if style in tepkit_discrete_colormaps.keys():
         return ListedColormap(tepkit_discrete_colormaps[style].values())
@@ -22,14 +26,22 @@ def get_colormap(style: str) -> Colormap:
 
 def get_colors(style: str = "tepkit_smart") -> list[str]:
     """
-    根据风格名称返回颜色列表
+    Return the colors in the named discrete palette.
+
+    [zh-CN]
+    根据风格名称返回离散调色板中的颜色。
+    [/zh-CN]
     """
     return tepkit_discrete_colormaps[style].values()
 
 
 def get_color(name: str, style: str = "tepkit_smart") -> str:
     """
-    根据颜色名称返回颜色值
+    Return the value of a named color in the selected palette.
+
+    [zh-CN]
+    根据颜色名称返回所选调色板中的对应颜色值。
+    [/zh-CN]
     """
     return tepkit_discrete_colormaps[style][name]
 

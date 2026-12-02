@@ -3,6 +3,7 @@ Create the main Typer app and root callbacks.
 
 [zh-CN]
 定义主 Typer 应用及根级 CLI 回调。
+[/zh-CN]
 """
 
 import sys
@@ -109,6 +110,7 @@ def custom_warning(ignore: bool = False):
 
     [zh-CN]
     在运行自定义命令前输出警告。
+    [/zh-CN]
 
     :param ignore: Skip the warning.
     :typer ignore flag: --ignore-warning, -i

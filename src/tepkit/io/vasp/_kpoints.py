@@ -15,6 +15,7 @@ class Kpoints(StructuredTextFile):
     Base class for VASP KPOINTS-like structured files.
 
     Ref:
+
     - https://www.vasp.at/wiki/index.php/KPOINTS
     """
 
@@ -38,8 +39,7 @@ class Kpoints(StructuredTextFile):
             """
             Parse mode text into a `Kpoints.Mode`.
 
-            Notes:
-            - VASP's `Reciprocal` is normalized to `Fractional`.
+            - VASP's ``Reciprocal`` is normalized to ``Fractional``.
             - Matching is case-insensitive.
             """
             string = string.strip().capitalize()
@@ -64,7 +64,7 @@ class Kpoints(StructuredTextFile):
         super().__init__()
 
         self.comment: str = "KPOINTS"
-        """The 1st line: The comment line."""
+        """Comment on the first line of the KPOINTS file."""
 
     @staticmethod
     def get_2d_bz_kpoints(
@@ -80,6 +80,7 @@ class Kpoints(StructuredTextFile):
         Generate explicit 2D Brillouin-zone k-points.
 
         The output combines:
+
         1) Interior fill points (weight=1), and
         2) Boundary/path points (weight=0).
 
@@ -191,6 +192,7 @@ class ExplicitKpoints(Kpoints):
     Explicitly listed VASP KPOINTS.
 
     Ref:
+
     - https://www.vasp.at/wiki/index.php/KPOINTS
     """
 
@@ -596,6 +598,7 @@ class Ibzkpt(ExplicitKpoints):
     IBZKPT representation (inherits explicit k-point behavior).
 
     Ref:
+
     - https://www.vasp.at/wiki/index.php/KPOINTS
     - https://www.vasp.at/wiki/index.php/IBZKPT
     """

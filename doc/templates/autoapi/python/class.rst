@@ -131,15 +131,16 @@ Methods
    {% endif %}
 
 {# ===== Members ===== #}
+   {% set inline_members = visible_children|rejectattr("type", "in", own_page_types)|list %}
+   {% if inline_members %}
 All Members
 -----------
 
-   {% for obj_item in visible_children %}
-      {% if obj_item.type not in own_page_types %}
+      {% for obj_item in inline_members %}
 
 {{ obj_item.render() }}
-      {% endif %}
-   {% endfor %}
+      {% endfor %}
+   {% endif %}
 
 {# ===== Members End ===== #}
 

@@ -60,6 +60,7 @@ class ForceConstants3rd(StructuredTextFile):
 
         [zh-CN]
         计算离子在超胞中的位置。
+        [/zh-CN]
 
         :param poscar: POSCAR-like object.
         """
@@ -82,6 +83,7 @@ class ForceConstants3rd(StructuredTextFile):
 
         [zh-CN]
         计算任意两离子间的距离。
+        [/zh-CN]
 
         :param sposcar: POSCAR-like object.
         :return: Pairwise distance summary.
