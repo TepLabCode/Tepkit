@@ -1,6 +1,6 @@
 # Change Log
 
-## 0.3.0 (Unreleased)
+## 0.3.0 (2026-12-02)
 
 ### CLI Changes
 
