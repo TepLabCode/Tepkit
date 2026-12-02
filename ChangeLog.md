@@ -6,6 +6,16 @@
 
 - Speed up `tepkit` with no arguments and standalone `--help` (`-h`), `--version` (`-v`), and `--where` (`-w`) by skipping subcommand imports.
 
+### Bug Fixes
+
+- Fix an error triggered by newer versions of [Typer](https://github.com/fastapi/typer) when parameter default values are incompatible with their declared types.
+
+### Miscellaneous
+
+- Raise the minimum required [Typer](https://github.com/fastapi/typer) version to [0.12.4](https://typer.tiangolo.com/release-notes/#0124-2024-08-17) to support `T | None` annotations in CLI parameters on Python 3.11+.
+
+---
+
 ## 0.2.4 (2026-12-01)
 
 ### CLI Changes
@@ -28,6 +38,8 @@
 - Expand the VASP KPOINTS API documentation and remove the duplicate `RegularKpoints` class definition.
 - Add a weighted phase-space plot to the ShengBTE plotting example.
 
+---
+
 ## 0.2.3 (2026-08-29)
 
 ### CLI Changes
@@ -47,6 +59,8 @@
 ### Miscellaneous
 
 - Clean some test code.
+
+---
 
 ## 0.2.2 (2026-04-17)
 

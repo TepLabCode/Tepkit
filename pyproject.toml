@@ -17,7 +17,7 @@ keywords = [
 dependencies = [
     "loguru",
     "toml",
-    "typer",
+    "typer>=0.12.4",  # To support `| None` annotations
     "docstring_parser",
     "numpy",
     "pandas",

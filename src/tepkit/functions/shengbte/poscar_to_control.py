@@ -5,8 +5,8 @@ from tepkit.utils.rich_tools import print_panel
 
 def poscar_to_control(
     poscar: str = "./POSCAR",
-    temperature: int = None,
-    temperatures: tuple[int, int, int] = (None, None, None),
+    temperature: int | None = None,
+    temperatures: tuple[int, int, int] | None = None,
     ngrid: tuple[int, int, int] = (1, 1, 1),
     supercell: tuple[int, int, int] = (1, 1, 1),
     path: str = "./CONTROL",
@@ -37,7 +37,7 @@ def poscar_to_control(
     control = Control.from_poscar(poscar)
     if temperature is not None:
         control.temperature = temperature
-    elif temperatures != (None, None, None):
+    elif temperatures is not None:
         control.temperatures = temperatures
     else:
         control.temperature = 300
