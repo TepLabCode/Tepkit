@@ -1,6 +1,6 @@
 # Change Log
 
-## 0.2.5 (Unreleased)
+## 0.3.0 (Unreleased)
 
 ### CLI Changes
 
