@@ -150,7 +150,7 @@ builtin_groups_data = [
             {
                 "command_names": ["f49", "vasp_reap"],
                 "function_module": "tepkit.functions.thirdorder.repost",
-                "function_name": "vasp_reap",
+                "function_name": "vasp_reap_3rd",
                 "command_panel": "thirdorder_vasp",
             },
             {
@@ -184,6 +184,12 @@ builtin_groups_data = [
                 "command_names": ["f41", "vasp_sow"],
                 "function_module": "tepkit.functions.thirdorder.repost",
                 "function_name": "vasp_sow_4th",
+                "command_panel": "fourthorder_vasp",
+            },
+            {
+                "command_names": ["f49", "vasp_reap"],
+                "function_module": "tepkit.functions.thirdorder.repost",
+                "function_name": "vasp_reap_4th",
                 "command_panel": "fourthorder_vasp",
             },
         ],

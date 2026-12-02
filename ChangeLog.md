@@ -6,6 +6,12 @@
 
 - Speed up `tepkit` by skipping subcommand imports.
 - Add `--eps` and `--max-iter` to `tepkit shengbte control` to set the convergence tolerance and maximum number of iterations.
+- Add `tepkit fourthorder vasp_reap` to generate `FORCE_CONSTANTS_4TH`.
+- Deprecate `tepkit thirdorder vasp_sow` and `vasp_reap` following the release of [thirdorder 2.0](https://www.shengbte.org/announcements/thirdorder-py-v2-0-0-released).
+
+### Core Changes
+
+- Rename the Python function `tepkit.functions.thirdorder.vasp_reap` to `vasp_reap_3rd` and expose `vasp_reap_4th` for fourth-order jobs.
 
 ### Bug Fixes
 
@@ -13,6 +19,7 @@
 
 ### Miscellaneous
 
+- Ship `tepkit.custom.config.toml` with an editable copy of the default settings.
 - Raise the minimum required [Typer](https://github.com/fastapi/typer) version to [0.12.4](https://typer.tiangolo.com/release-notes/#0124-2024-08-17) to support `T | None` annotations in CLI parameters on Python 3.11+.
 
 ---

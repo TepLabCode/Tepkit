@@ -6,9 +6,10 @@ _export_functions(__name__, {
     "set_jobs_3rd": "action",
     "set_jobs_4th": "action",
     "check_jobs": "check",
-    "vasp_reap": "repost",
     "vasp_sow_3rd": "repost",
     "vasp_sow_4th": "repost",
+    "vasp_reap_3rd": "repost",
+    "vasp_reap_4th": "repost",
     "rms": "rms",
     "rms_command": "rms",
 })

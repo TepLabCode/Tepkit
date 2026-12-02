@@ -2,9 +2,10 @@ import os
 import shutil
 from pathlib import Path
 from subprocess import run
+from tempfile import TemporaryDirectory
 
 from tepkit.cli import logger
-from tepkit.config import get_config
+from tepkit.config import CUSTOM_CONFIG_PATH, get_config
 
 
 def prase_path(path_str: str) -> Path:
@@ -13,39 +14,58 @@ def prase_path(path_str: str) -> Path:
     return Path(path_str)
 
 
-def _process_command_result(result):
+def _process_command_result(result, name):
     # Normal Output
     print(result.stdout)
     # Error Handling
     stderr = result.stderr
     if stderr:
         print(stderr)
-        if ("ModuleNotFoundError" in stderr) and ("thirdorder_core" in stderr):
+        core_module = "Fourthorder_core" if name == "fourthorder" else "thirdorder_core"
+        if ("ModuleNotFoundError" in stderr) and (core_module in stderr):
             raise ModuleNotFoundError(
-                "`thirdorder_core` is not properly installed.\n"
-                "You can retry after you have installed thirdorder_core properly."
+                f"`{core_module}` is not properly installed.\n"
+                f"You can retry after you have installed {core_module} properly."
             )
         elif ("ImportError" in stderr) and ("symspg" in stderr):
             raise ImportError(
-                "thirdorder can not find the `symspg.dll` or `libsymspg.so.2` file.\n"
+                f"{name} can not find the `symspg.dll` or `libsymspg.so.2` file.\n"
                 "You need to add the dir of the library file to your environment first."
             )
     #
 
 
+def _get_nthorder_script(config: dict, name: str) -> Path:
+    path = prase_path(config[name][f"{name}_vasp_path"])
+    if name == "thirdorder":
+        logger.warning(
+            "With the release of thirdorder 2.0, Tepkit has deprecated its thirdorder "
+            "vasp_sow and vasp_reap commands and will remove or rewrite them in a future release."
+        )
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"Could not find thirdorder_vasp.py at `{path}`.\n"
+                f"Edit `{CUSTOM_CONFIG_PATH}` and set thirdorder_vasp_path under [thirdorder] "
+                "to the absolute path of thirdorder_vasp.py from a thirdorder release before 2.0.\n"
+                "Alternatively, use the CLI included with thirdorder 2.0 or later."
+            )
+    elif not path.is_file():
+        raise FileNotFoundError(
+            f"Could not find Fourthorder_vasp.py at `{path}`.\n"
+            f"Edit `{CUSTOM_CONFIG_PATH}` and set fourthorder_vasp_path under [fourthorder]."
+        )
+    return path
+
+
 def _vasp_sow(args: tuple[int, int, int, str], name: str):
     config = get_config()
-    thirdorder_vasp_path = prase_path(config[name][f"{name}_vasp_path"])
+    thirdorder_vasp_path = _get_nthorder_script(config, name)
     python_command = Path(config["python"]["python_command"])
-    if not thirdorder_vasp_path.exists():
-        raise FileNotFoundError(
-            f"Can not found {name}_vasp.py at {thirdorder_vasp_path}."
-        )
     if not Path("POSCAR").exists():
         raise FileNotFoundError("Can not found POSCAR in current directory.")
     command = f"{python_command} {thirdorder_vasp_path} sow {args[0]} {args[1]} {args[2]} {args[3]}"
     result = run(command, shell=True, text=True, capture_output=True)
-    _process_command_result(result)
+    _process_command_result(result, name)
 
 
 def vasp_sow_3rd(args: tuple[int, int, int, str]):
@@ -88,18 +108,50 @@ def vasp_sow_4th(args: tuple[int, int, int, str]):
     return _vasp_sow(args, "fourthorder")
 
 
-def vasp_reap(
+def _vasp_reap(args, work_dir, poscar, to, name):
+    config = get_config()
+    python_command = config["python"]["python_command"]
+    nthorder_script = _get_nthorder_script(config, name).resolve()
+    if not Path(poscar).is_file():
+        raise FileNotFoundError(f"Could not find POSCAR at {poscar}.")
+
+    output = "FORCE_CONSTANTS_4TH" if name == "fourthorder" else "FORCE_CONSTANTS_3RD"
+    pattern = "job-*/vasprun.xml"
+    files = sorted(Path(work_dir).glob(pattern))
+    if not files:
+        raise FileNotFoundError(f"No {pattern} files found in {work_dir}.")
+
+    files_str = "".join(f"{file.resolve()}\n" for file in files)
+    commands = [python_command, nthorder_script, "reap", *map(str, args)]
+    with TemporaryDirectory(prefix="tepkit_vasp_reap_") as temp:
+        temp_dir = Path(temp)
+        shutil.copy(poscar, temp_dir / "POSCAR")
+        result = run(
+            commands,
+            input=files_str,
+            text=True,
+            cwd=temp_dir,
+            capture_output=True,
+        )
+        _process_command_result(result, name)
+        result.check_returncode()
+        if Path(to).exists():
+            logger.warning(f"File {to} already exists, it will be overwritten.")
+        shutil.copy(temp_dir / output, to)
+
+
+def vasp_reap_3rd(
     args: tuple[int, int, int, str],
-    work_dir: Path,
+    work_dir: Path = "./",
     poscar: Path = "./POSCAR",
     to: Path = "./FORCE_CONSTANTS_3RD",
 ):
     """
-    run the thirdorder_vasp.py reap.
+    Run the thirdorder_vasp.py reap.
 
-    :param args: The arguments of reap command.
+    :param args: The same na, nb, nc and cutoff used for sow.
+    :param work_dir: The directory containing the numbered job-* folders from sow.
     :param poscar:  The path of POSCAR file.
-    :param work_dir: The directory contains job-* folders.
     :param to: The path to save the FORCE_CONSTANTS_3RD file.
     :typer args metavar: na nb nc cutoff
     :typer args flag: -a, --args
@@ -107,36 +159,26 @@ def vasp_reap(
     :typer poscar panel: Required Files
     :typer to     panel: Output Files
     """
-    if not Path(poscar).exists():
-        raise FileNotFoundError(f"Can not found POSCAR at {poscar}.")
+    return _vasp_reap(args, work_dir, poscar, to, "thirdorder")
 
-    temp_dir = Path("tepkit_vasp_reap_temp_dir")
-    if temp_dir.exists():
-        shutil.rmtree(temp_dir)
-    temp_dir.mkdir()
-    shutil.copy(poscar, temp_dir / "POSCAR")
 
-    config = get_config()
-    thirdorder_vasp_path = prase_path(config["thirdorder"]["thirdorder_vasp_path"])
-    python_command = Path(config["python"]["python_command"])
-    if not thirdorder_vasp_path.exists():
-        raise FileNotFoundError(
-            f"Can not found `thirdoorder_vasp.py` at `{thirdorder_vasp_path}`.\n"
-            "You need to fill the correct `thirdorder_vasp_path` in `tepkit.custom.config.toml`."
-        )
+def vasp_reap_4th(
+    args: tuple[int, int, int, str],
+    work_dir: Path = "./",
+    poscar: Path = "./POSCAR",
+    to: Path = "./FORCE_CONSTANTS_4TH",
+):
+    """
+    Run the Fourthorder_vasp.py reap.
 
-    files = sorted(Path(work_dir).glob("job-*/vasprun.xml"))
-    files_str = "\n".join(str(file.resolve()) for file in files)
-    commands = [python_command, thirdorder_vasp_path, "reap", *[str(i) for i in args]]
-    result = run(
-        commands,
-        input=files_str,
-        text=True,
-        cwd=temp_dir,
-        capture_output=True,
-    )
-    _process_command_result(result)
-    if to.exists():
-        logger.warning(f"File {to} already exists, it will be overwritten.")
-    shutil.copy(temp_dir / "FORCE_CONSTANTS_3RD", to)
-    shutil.rmtree(temp_dir)
+    :param args: The same na, nb, nc and cutoff used for sow.
+    :param work_dir: The directory containing the numbered job-* folders from sow.
+    :param poscar: The original unit-cell POSCAR used for sow.
+    :param to: The path to save the FORCE_CONSTANTS_4TH file.
+    :typer args metavar: na nb nc cutoff
+    :typer args flag: -a, --args
+    :typer work_dir flag: --from
+    :typer poscar panel: Required Files
+    :typer to     panel: Output Files
+    """
+    return _vasp_reap(args, work_dir, poscar, to, "fourthorder")
