@@ -4,11 +4,13 @@ Create the main Typer app and root callbacks.
 [zh-CN]
 定义主 Typer 应用及根级 CLI 回调。
 """
+
 import sys
 
 import typer
 from tepkit import __version__, package_root
 from tepkit.cli import logger
+from tepkit.cli.typer.commands_data import builtin_commands_data, builtin_groups_data
 from tepkit.cli.typer.docstring_to_typer import docstring_to_typer
 from tepkit.cli.typer.utils import AliasGroup
 
@@ -24,9 +26,24 @@ if typer_major_minor < (0, 26):
 
     IntParamType.name = "INT"
 
+
+class RootGroup(AliasGroup):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.add_children(builtin_commands_data, builtin_groups_data)
+
+    def resolve_command(self, ctx, args):
+        if not ctx.resilient_parsing:
+            known = self.get_command(ctx, args[0]) is not None
+            logger.debug(
+                f"{'Subcommand found' if known else 'Unknown subcommand'}: {args[0]}"
+            )
+        return super().resolve_command(ctx, args)
+
+
 # 创建 Typer 对象
 app = typer.Typer(
-    cls=AliasGroup,
+    cls=RootGroup,
     context_settings={"help_option_names": ["-h", "--help"]},  # 给帮助增加 -h 选项
     add_completion=config["typer"]["add_completion"],
     invoke_without_command=config["typer"]["invoke_without_command"],
@@ -89,13 +106,13 @@ def root(
 def custom_warning(ignore: bool = False):
     """
     Show a warning before custom commands.
-    
+
     [zh-CN]
     在运行自定义命令前输出警告。
-    
+
     :param ignore: Skip the warning.
     :typer ignore flag: --ignore-warning, -i
-    
+
     """
     if ignore:
         return

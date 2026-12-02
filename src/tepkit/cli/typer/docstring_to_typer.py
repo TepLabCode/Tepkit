@@ -1,3 +1,4 @@
+from functools import cache
 from typing import Annotated
 
 import typer
@@ -28,6 +29,7 @@ def get_docstring_metas(docstring, key) -> dict:
         return {}
 
 
+@cache
 def docstring_to_typer(func):
     """
     Supported Typer ParameterInfo settings:

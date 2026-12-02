@@ -1,4 +1,14 @@
-from .action import adjust_cutoff, check_duplicate_jobs, set_jobs_3rd, set_jobs_4th
-from .check import check_jobs
-from .repost import vasp_reap, vasp_sow_3rd, vasp_sow_4th
-from .rms import rms, rms_command
+from tepkit.functions._exports import export_functions as _export_functions
+
+_export_functions(__name__, {
+    "adjust_cutoff": "action",
+    "check_duplicate_jobs": "action",
+    "set_jobs_3rd": "action",
+    "set_jobs_4th": "action",
+    "check_jobs": "check",
+    "vasp_reap": "repost",
+    "vasp_sow_3rd": "repost",
+    "vasp_sow_4th": "repost",
+    "rms": "rms",
+    "rms_command": "rms",
+})

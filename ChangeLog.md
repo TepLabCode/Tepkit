@@ -4,7 +4,7 @@
 
 ### CLI Changes
 
-- Speed up `tepkit` with no arguments and standalone `--help` (`-h`), `--version` (`-v`), and `--where` (`-w`) by skipping subcommand imports.
+- Speed up `tepkit` by skipping subcommand imports.
 - Add `--eps` and `--max-iter` to `tepkit shengbte control` to set the convergence tolerance and maximum number of iterations.
 
 ### Bug Fixes
