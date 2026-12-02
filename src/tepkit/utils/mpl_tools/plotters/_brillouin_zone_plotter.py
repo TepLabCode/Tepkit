@@ -12,6 +12,7 @@ class BrillouinZone2DPlotter(Plotter):
 
     [zh-CN]
     用于绘制二维布里渊区的 Plotter。
+    [/zh-CN]
     """
 
     def __init__(

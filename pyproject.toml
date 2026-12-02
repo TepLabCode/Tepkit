@@ -1,6 +1,6 @@
 [project]
 name = "tepkit"
-version = "0.2.4"
+version = "0.3.0"
 description = """A user-friendly program for accelerating the calculation and analysis processes of \
 transport, electronic, and thermoelectric properties of materials."""
 authors = [
@@ -17,7 +17,7 @@ keywords = [
 dependencies = [
     "loguru",
     "toml",
-    "typer",
+    "typer>=0.12.4",  # To support `| None` annotations
     "docstring_parser",
     "numpy",
     "pandas",

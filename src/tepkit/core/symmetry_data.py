@@ -28,7 +28,12 @@ high_symmetry_paths_data = {
     # fmt: on
 }
 """
-记录了不同风格的高对称点路径序列。
+High-symmetry paths grouped by convention, lattice type, and gamma angle.
+
+[zh-CN]
+按约定、晶格类型和 gamma 角记录高对称点的路径序列。
+[/zh-CN]
+
 Setyawan2010 [1]
 
 [1] W. Setyawan and S. Curtarolo, High-throughput electronic band structure calculations: Challenges and tools,
@@ -96,5 +101,9 @@ high_symmetry_points_text_data = {
     }
 }
 """
-记录了不同风格的高对称点的命名。
+Display labels for high-symmetry points under each naming convention.
+
+[zh-CN]
+记录各命名约定下高对称点的显示标签。
+[/zh-CN]
 """

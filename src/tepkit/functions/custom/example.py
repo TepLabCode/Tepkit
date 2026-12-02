@@ -4,6 +4,7 @@ def add(a: float, b: float):
     
     [zh-CN]
     将两个浮点数相加。
+    [/zh-CN]
     
     :param a: First value.
     :param b: Second value.

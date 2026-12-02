@@ -274,6 +274,7 @@ class Condtens(TableTextFile):
         Add the columns ("m_eff", mass_unit, direction) to the self.df.
 
         Ref:
+
         - Hautier, G., et al. (2014). Chemistry of Materials, 26(19), 5447-5458.
         - Hautier, G., et al. (2013). Nature Communications, 4, 2292.
 

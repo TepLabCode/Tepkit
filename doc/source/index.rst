@@ -65,3 +65,10 @@ Tepkit Documentation
    autoapi/tepkit/io/index
    autoapi/tepkit/utils/index
    autoapi/tepkit/formulas/index
+   autoapi/tepkit/types/index
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Miscellaneous
+
+   misc/changelog

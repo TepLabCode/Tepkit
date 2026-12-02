@@ -3,10 +3,17 @@ Load Tepkit configuration files.
 
 [zh-CN]
 加载并合并 Tepkit 配置文件。
+[/zh-CN]
 """
 
 import tomllib
 from pathlib import Path
+
+from tepkit import PACKAGE_ROOT
+
+DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "tepkit.default.config.toml"
+CUSTOM_CONFIG_PATH = PACKAGE_ROOT / "tepkit.custom.config.toml"
+DEVELOP_CONFIG_PATH = PACKAGE_ROOT / "tepkit.develop.config.toml"
 
 
 def merge_dict(base: dict, override: dict) -> dict:
@@ -15,6 +22,7 @@ def merge_dict(base: dict, override: dict) -> dict:
     
     [zh-CN]
     递归合并两个字典。
+    [/zh-CN]
     
     :param base: Base mapping.
     :param override: Override mapping.
@@ -42,38 +50,34 @@ class ConfigLoader:
     
     [zh-CN]
     从包目录和项目目录的 TOML 文件加载配置数据。
+    [/zh-CN]
     
     """
 
     def __init__(self):
-        current_file_path = Path(__file__).resolve()
-        package_root = current_file_path.parent
-        default_config_path = package_root / "tepkit.default.config.toml"
-        custom_config_path = package_root / "tepkit.custom.config.toml"
-        develop_config_path = package_root / "tepkit.develop.config.toml"
         project_config_path = Path("./tepkit.config.toml").resolve()
 
         # Load package defaults.
         # 加载包内默认配置。
-        with open(default_config_path, "rb") as file:
+        with open(DEFAULT_CONFIG_PATH, "rb") as file:
             default_config = tomllib.load(file)
         config = default_config.copy()
 
         # Load user overrides when present.
         # 如果存在则加载用户自定义配置。
-        if custom_config_path.exists():
-            with open(custom_config_path, "rb") as file:
+        if CUSTOM_CONFIG_PATH.exists():
+            with open(CUSTOM_CONFIG_PATH, "rb") as file:
                 custom_config = tomllib.load(file)
             config = merge_dict(config, custom_config)
         else:
             # Create an empty custom config file.
             # 创建自定义配置文件占位。
-            custom_config_path.touch()
+            CUSTOM_CONFIG_PATH.touch()
 
         # Load development overrides when present.
         # 如果存在则加载开发环境覆盖配置。
-        if develop_config_path.exists():
-            with open(develop_config_path, "rb") as file:
+        if DEVELOP_CONFIG_PATH.exists():
+            with open(DEVELOP_CONFIG_PATH, "rb") as file:
                 develop_config = tomllib.load(file)
             config = merge_dict(config, develop_config)
 
@@ -93,6 +97,7 @@ def get_config() -> dict:
     
     [zh-CN]
     返回合并后的 Tepkit 配置。
+    [/zh-CN]
     
     :return: Merged config.
     

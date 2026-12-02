@@ -248,7 +248,11 @@ class HighSymmetryPoints2D:
 
     def get_gamma_angle_type(self):
         """
-        计算倒晶格 gamma 角的类型
+        Classify the reciprocal-lattice gamma angle as acute, right, or obtuse.
+
+        [zh-CN]
+        判断倒晶格的 gamma 角是锐角、直角还是钝角。
+        [/zh-CN]
         """
         b1 = self._lattice[0][:2]
         b2 = self._lattice[1][:2]
@@ -282,8 +286,13 @@ class HighSymmetryPoints2D:
 
     def get_paths_tokens(self) -> list[list[str]]:
         """
-        根据晶格类型和角度的组合自动获取高对称路径数据。
-        :return: e.g. [["G", "D1", "B", "C2B", "C2", "G"]]
+        Look up the high-symmetry paths for the lattice type and gamma angle.
+
+        [zh-CN]
+        根据晶格类型和 gamma 角，查找各条高对称路径的点标签序列。
+        [/zh-CN]
+
+        :return: One sequence of point labels per path, e.g. ``[["G", "D1", "B", "C2B", "C2", "G"]]``.
         """
         lattice_type = self.lattice_gamma_type
         data = high_symmetry_paths_data["Setyawan2010"]

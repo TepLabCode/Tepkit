@@ -3,12 +3,15 @@ Create the main Typer app and root callbacks.
 
 [zh-CN]
 定义主 Typer 应用及根级 CLI 回调。
+[/zh-CN]
 """
+
 import sys
 
 import typer
-from tepkit import __version__, package_root
+from tepkit import __version__, PACKAGE_ROOT
 from tepkit.cli import logger
+from tepkit.cli.typer.commands_data import builtin_commands_data, builtin_groups_data
 from tepkit.cli.typer.docstring_to_typer import docstring_to_typer
 from tepkit.cli.typer.utils import AliasGroup
 
@@ -17,14 +20,31 @@ from tepkit.config import get_config
 
 config = get_config()
 
-# 修改默认 metavar
-from click.types import IntParamType
+# 仅为 Typer 0.26 之前的版本调整整数标签，较新版本保留原生类型显示。
+typer_major_minor = tuple(int(part) for part in typer.__version__.split(".")[:2])
+if typer_major_minor < (0, 26):
+    from click.types import IntParamType
 
-IntParamType.name = "int"
+    IntParamType.name = "INT"
+
+
+class RootGroup(AliasGroup):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.add_children(builtin_commands_data, builtin_groups_data)
+
+    def resolve_command(self, ctx, args):
+        if not ctx.resilient_parsing:
+            known = self.get_command(ctx, args[0]) is not None
+            logger.debug(
+                f"{'Subcommand found' if known else 'Unknown subcommand'}: {args[0]}"
+            )
+        return super().resolve_command(ctx, args)
+
 
 # 创建 Typer 对象
 app = typer.Typer(
-    cls=AliasGroup,
+    cls=RootGroup,
     context_settings={"help_option_names": ["-h", "--help"]},  # 给帮助增加 -h 选项
     add_completion=config["typer"]["add_completion"],
     invoke_without_command=config["typer"]["invoke_without_command"],
@@ -73,11 +93,11 @@ def root(
     if version:  # 显示程序版本
         print(__version__)
     if whereis:  # 显示软件包路径
-        print(package_root)
+        print(PACKAGE_ROOT)
     if len(sys.argv) == 1:  # 如果没有任何子命令
         print("===== Tepkit Info =====")
         print(" Version :", __version__)
-        print(" Location:", package_root)
+        print(" Location:", PACKAGE_ROOT)
         print("===== Tepkit Help =====")
         print(context.get_help())
         # print("Please use -h or --help to show help.")
@@ -87,13 +107,14 @@ def root(
 def custom_warning(ignore: bool = False):
     """
     Show a warning before custom commands.
-    
+
     [zh-CN]
     在运行自定义命令前输出警告。
-    
+    [/zh-CN]
+
     :param ignore: Skip the warning.
     :typer ignore flag: --ignore-warning, -i
-    
+
     """
     if ignore:
         return

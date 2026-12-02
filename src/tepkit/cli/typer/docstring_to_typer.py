@@ -1,3 +1,4 @@
+from functools import cache
 from typing import Annotated
 
 import typer
@@ -28,6 +29,7 @@ def get_docstring_metas(docstring, key) -> dict:
         return {}
 
 
+@cache
 def docstring_to_typer(func):
     """
     Supported Typer ParameterInfo settings:
@@ -133,7 +135,10 @@ def docstring_to_typer(func):
         doc_parts += [
             "",
             "─" * 30,
-            docstring.long_description,
+            "\n".join(
+                line for line in docstring.long_description.splitlines()
+                if line.strip() not in {"[zh-CN]", "[/zh-CN]"}
+            ),
         ]
     # Reassign `__doc__`
     func.__doc__ = "\n".join(doc_parts)

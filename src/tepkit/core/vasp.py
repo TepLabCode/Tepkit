@@ -37,6 +37,7 @@ def check_vasp_dir_state(path=".") -> VaspState:
     OPTIMIZE: 可以考虑只读取 OUTCAR 的末尾来优化性能，
               但是目前不确定是否关键词确实只出现在最后，
               暂且保留目前的全读取方法。
+    [/zh-CN]
     """
     path: Path = Path(path).resolve()
     outcar_path: Path = path / "OUTCAR"

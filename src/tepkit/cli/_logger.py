@@ -2,24 +2,26 @@
 This module modifies loguru.logger to add custom levels and color output support.
 
 The custom levels are:
-- `STEP`: used to indicate a step is started.
-- `DONE`: used to indicate an operation is done.
-- `NOTE`: used to indicate some things that need attention.
+
+- ``STEP``: used to indicate a step is started.
+- ``DONE``: used to indicate an operation is done.
+- ``NOTE``: used to indicate some things that need attention.
 
 Example usage:
-```python
-from tepkit.cli import logger
-# no-color mode
-logger.info("This is an info message.")
-logger.step("This is a step message.")
-logger.done("This is a done message.")
-logger.note("This is a note message.")
-# color mode (logger.color or logger.c for short)
-logger.c.info("This is an <light-white>info</> message.")
-logger.c.step("This is a <white>step</> message.")
-logger.c.done("This is a <light-green>done</> message.")
-logger.c.note("This is a <light-yellow>note</> message.")
-```
+
+.. code-block:: python
+
+    from tepkit.cli import logger
+    # no-color mode
+    logger.info("This is an info message.")
+    logger.step("This is a step message.")
+    logger.done("This is a done message.")
+    logger.note("This is a note message.")
+    # color mode (logger.color or logger.c for short)
+    logger.c.info("This is an <light-white>info</> message.")
+    logger.c.step("This is a <white>step</> message.")
+    logger.c.done("This is a <light-green>done</> message.")
+    logger.c.note("This is a <light-yellow>note</> message.")
 """
 
 import sys

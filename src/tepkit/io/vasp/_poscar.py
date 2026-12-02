@@ -9,7 +9,7 @@ from tepkit.utils.typing_tools import NumpyArray3x3, NumpyArrayNx3, NumpyArrayNx
 
 class VaspCoordinatesMode(str, Enum):
     """
-    TODO: 重构为 StrEnum, 并且避免重复定义。
+    Coordinate modes and aliases used in VASP structure files.
     """
 
     Unknown = "Unknown"

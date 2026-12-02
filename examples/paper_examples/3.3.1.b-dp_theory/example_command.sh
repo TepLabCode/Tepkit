@@ -1,1 +1,1 @@
-tepkit dp --save
+tepkit others dp --save

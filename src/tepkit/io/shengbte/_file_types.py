@@ -15,7 +15,11 @@ __all__ = [
 
 class SubdirFile(File):
     """
-    ShengBTE 温度子文件夹中文件的文件类。
+    Base class for files in ShengBTE's temperature-specific subdirectories.
+
+    [zh-CN]
+    ShengBTE 各温度子目录下文件的基类。
+    [/zh-CN]
     """
 
     t: int = None
@@ -29,8 +33,7 @@ class SubdirFile(File):
         t: int = None,  # @override: New Argument
     ) -> Self:
         """
-        @override File.from_dir()
-        Add `t` (temperature) argument to specify the subdir f\"T{t}K\".
+        Read a file from the directory for temperature ``t`` (e.g. ``T300K``).
         """
         if t is not None:
             path = Path(path) / f"T{t}K"
@@ -41,10 +44,16 @@ class SubdirFile(File):
 
 class OmegaShapedFile(TableTextFile):
     """
-    与 BTE.omega 的数据形状相同的数据文件。
-    @shape: (n_qpoints, n_modes)
-    ---
+    Data file with the same shape as ``BTE.omega``.
+
+    [zh-CN]
+    与 ``BTE.omega`` 的数据形状相同的数据文件。
+    [/zh-CN]
+
+    Shape: ``(n_qpoints, n_modes)``
+
     Supported Files:
+
     - ``BTE.gruneisen``
     - ``BTE.omega``
     - ``BTE.P3*``
@@ -80,10 +89,16 @@ class OmegaShapedFile(TableTextFile):
 
 class OmegaLengthFile(TableTextFile):
     """
-    与 频率 行数相同的数据文件。
-    @shape: (n_qpoints * n_modes, [Any])
-    ---
+    Data file with one row per phonon frequency.
+
+    [zh-CN]
+    每个声子频率对应一行的数据文件。
+    [/zh-CN]
+
+    Shape: ``(n_qpoints * n_modes, [Any])``
+
     Supported Files:
+
     - ``BTE.v*``
     """
 
@@ -96,16 +111,20 @@ class OmegaLengthFile(TableTextFile):
 
 class OmegaParalleledFile(TableTextFile):
     """
-    由 频率 和 数值 两列数据组成的数据文件。
-    @shape: (n_qpoints * n_modes, 2)
-    ---
-    Supported Files:
-    - ``BTE.w*``
-    - ``T*K/``
+    Two-column data file containing a phonon frequency and its associated value.
 
-        - ``BTE.WP3*``
-        - ``BTE.WP4*``
-        - ``BTE.w*``
+    [zh-CN]
+    由声子频率及其对应数值两列组成的数据文件。
+    [/zh-CN]
+
+    Shape: ``(n_qpoints * n_modes, 2)``
+
+    Supported Files:
+
+    - ``BTE.w*``
+    - ``T*K/BTE.WP3*``
+    - ``T*K/BTE.WP4*``
+    - ``T*K/BTE.w*``
     """
 
     column_indices = {
@@ -120,15 +139,19 @@ class OmegaParalleledFile(TableTextFile):
 
 class NticksLengthFile(TableTextFile):
     """
-    由 nticks (default=100) 决定行数的数据文件。
-    @shape: (n_qpoints * n_modes, [Any])
-    ---
-    Supported Files:
-    - BTE.dos
-    - BTE.pdos
-    - ``T*K``/
+    Data file whose row count is determined by ``nticks`` (default 100).
 
-        - ``BTE.cumulative_kappa*``
+    [zh-CN]
+    数据文件的行数由参数 ``nticks`` 决定，默认值为 100。
+    [/zh-CN]
+
+    Shape: ``(n_qpoints * n_modes, [Any])``
+
+    Supported Files:
+
+    - ``BTE.dos``
+    - ``BTE.pdos``
+    - ``T*K/BTE.cumulative_kappa*``
     """
 
     pass
@@ -136,11 +159,17 @@ class NticksLengthFile(TableTextFile):
 
 class TemperatureLengthFile(TableTextFile):
     """
-    由 Ts 决定行数的数据文件, 且第一列为温度。
-    @shape: (Ts, T + [Any])
-    ---
+    Data file with one row per temperature and the temperature in the first column.
+
+    [zh-CN]
+    每个温度对应一行，且第一列为温度的数据文件。
+    [/zh-CN]
+
+    Shape: ``(Ts, T + [Any])``
+
     Supported Files:
-    - BTE.*VsT*
+
+    - ``BTE.*VsT*``
     """
 
     default_from_file_config = {

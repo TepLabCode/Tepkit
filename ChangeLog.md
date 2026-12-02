@@ -1,26 +1,54 @@
 # Change Log
 
+## 0.3.0 (2026-12-02)
+
+### CLI Changes
+
+- **Update:** The CLI now loads subcommands on demand, reducing startup time.
+- **Add:** `--eps` and `--max-iter` to `tepkit shengbte control` to set the convergence tolerance and maximum number of iterations.
+- **Add:** `tepkit fourthorder vasp_reap` to generate `FORCE_CONSTANTS_4TH`.
+- **Update:** `tepkit thirdorder vasp_sow` and `tepkit thirdorder vasp_reap` are deprecated following the release of [thirdorder 2.0](https://www.shengbte.org/announcements/thirdorder-py-v2-0-0-released).
+
+### Core Changes
+
+- **Update:** The Python function `tepkit.functions.thirdorder.vasp_reap` is now named `vasp_reap_3rd`.
+- **Add:** `tepkit.functions.thirdorder.vasp_reap_4th` for fourth-order jobs.
+
+### Bug Fixes
+
+- **Fixed:** an error triggered by newer versions of [Typer](https://github.com/fastapi/typer) when parameter default values are incompatible with their declared types.
+
+### Miscellaneous
+
+- **Add:** The package now includes `tepkit.custom.config.toml`, an editable copy of the default settings.
+- **Update:** Tepkit now requires [Typer](https://github.com/fastapi/typer) [0.12.4](https://typer.tiangolo.com/release-notes/#0124-2024-08-17) or later to support `T | None` annotations in CLI parameters on Python 3.11+.
+
+---
+
 ## 0.2.4 (2026-12-01)
 
 ### CLI Changes
 
-- Add `--unique` (`-u`) and `--grid` (`-g`) to `tepkit vasp get-bz-kpoints`.
+- **Add:** `--unique` (`-u`) and `--grid` (`-g`) to `tepkit vasp get-bz-kpoints`.
 
 ### Core Changes
 
-- Add `WP3.plot()` to plot the ShengBTE three-phonon weighted phase space against frequency.
-- Add `Control.eps` to read and set the ShengBTE `eps` parameter.
-- Add an optional `label` for the main curve in `KappaTensorVsT.plot()`, `CumulativeKappaTensor.plot()`, and `CumulativeKappaVsOmegaTensor.plot()`.
-- Add `Figure.close()` to close the underlying Matplotlib figure.
+- **Add:** `WP3.plot()` to plot the ShengBTE three-phonon weighted phase space against frequency.
+- **Add:** `Control.eps` to read and set the ShengBTE `eps` parameter.
+- **Add:** an optional `label` for the main curve in `KappaTensorVsT.plot()`, `CumulativeKappaTensor.plot()`, and `CumulativeKappaVsOmegaTensor.plot()`.
+- **Add:** `Figure.close()` to close the underlying Matplotlib figure.
 
 ### Bug Fixes
 
-- Fix layer-group detection with spglib 2.7.0 by using `spglib.get_layergroup()`, which also works with spglib 2.6.0.
+- **Fixed:** layer-group detection with spglib 2.7.0 by using `spglib.get_layergroup()`, which also works with spglib 2.6.0.
 
 ### Miscellaneous
 
-- Expand the VASP KPOINTS API documentation and remove the duplicate `RegularKpoints` class definition.
-- Add a weighted phase-space plot to the ShengBTE plotting example.
+- **Update:** The VASP KPOINTS API documentation now describes coordinate modes and how to work with explicit k-points.
+- **Remove:** The duplicate `RegularKpoints` class definition.
+- **Add:** a weighted phase-space plot to the ShengBTE plotting example.
+
+---
 
 ## 0.2.3 (2026-08-29)
 
@@ -30,23 +58,25 @@
 
 ### Core Changes
 
-- **Update**: Enable EIGENVAL+EIGENVAL.
-- **Add**: Class PiezoelectricTensor.
-- **Update**: Add `Control.maxiter` property.
+- **Add:** The `+` operator for combining two `Eigenval` objects.
+- **Add:** The `PiezoelectricTensor` class.
+- **Add:** The `Control.maxiter` property for reading and setting the ShengBTE iteration limit.
 
 ### Bug Fixes
 
-- **Fixed:** Decimal KPOINTS weights.
+- **Fixed:** Whole-number weights in explicit KPOINTS files are now written as integers.
 
 ### Miscellaneous
 
-- Clean some test code.
+- **Remove:** The standalone plotting demo and its imports from `lattice_plotter.py`.
+
+---
 
 ## 0.2.2 (2026-04-17)
 
 ### CLI Changes
 
-- **Update:** Add 1 new option `--list/-l` into `vasp check-dirs` command to activate list mode.
+- **Add:** The `--list` (`-l`) option for `tepkit vasp check-dirs` to activate list mode.
 
 ### Core Changes
 
@@ -59,11 +89,11 @@
 - **Fixed:** Incorrect auto name when saving CSV file in `tepkit.functions.phonopy.rms.rms()`.  
   (now `tepkit.RMS_of_3rdIFCs.csv` -> `tepkit.RMS_of_2ndIFCs.csv`)
 - **Fixed:** Support `lib64` in `Fourthorder_tools/setup.py` file.
-- 
+
 ### Miscellaneous
 
-- Add the `__main__.py` file to enable `python -m tepkit` entry.
-- Update document.
+- **Add:** the `__main__.py` file to enable `python -m tepkit` entry.
+- **Update:** The README logo link and the release number displayed in the documentation.
 
 ---
 
@@ -97,5 +127,5 @@
 
 ### Miscellaneous
 
-- Add `logger.raw` as a shortcut for `logger.opt(raw=True)`
-- Set the default newline of `StructuredTextFile.to_file()` to `\n` (LF)
+- **Add:** `logger.raw` as a shortcut for `logger.opt(raw=True)`
+- **Update:** `StructuredTextFile.to_file()` now uses `\n` (LF) as its default newline.

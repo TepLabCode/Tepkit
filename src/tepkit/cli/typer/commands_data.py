@@ -6,6 +6,7 @@ builtin_groups_data = [
         "sub_groups": [
             {
                 "group_names": ["kpoints"],
+                "group_module": "tepkit.functions.vasp.kpoints_tools",
                 "group_help": "KPOINTS tools.",
                 "sub_commands": [
                     {
@@ -14,7 +15,6 @@ builtin_groups_data = [
                     },
                     {
                         "command_names": ["auto"],
-                        "function_module": "tepkit.functions.vasp.kpoints_tools",
                         "function_name": "generate_kpoints_in_vaspkit_style",
                     },
                 ],
@@ -39,16 +39,19 @@ builtin_groups_data = [
             # Get Data
             {
                 "command_names": ["f01", "get-band"],
+                "function_module": "tepkit.functions.vasp.get_band",
                 "function_name": "get_band",
                 "command_panel": "Get Data",
             },
             {
                 "command_names": ["f02", "neighbor-distances"],
+                "function_module": "tepkit.functions.vasp.get_neighbor_distances",
                 "function_name": "get_neighbor_distances",
                 "command_panel": "Get Data",
             },
             {
                 "command_names": ["f03", "pe"],
+                "function_module": "tepkit.functions.vasp.get_piezoelectric_stress_tensors",
                 "function_name": "get_piezoelectric_stress_tensors",
                 "command_panel": "Get Data",
             },
@@ -68,33 +71,39 @@ builtin_groups_data = [
             # Get Data (2D)
             {
                 "command_names": ["f11", "thickness"],
+                "function_module": "tepkit.functions.vasp.get_thickness_info",
                 "function_name": "get_thickness_info",
                 "command_panel": "Get Data (2D)",
             },
             {
                 "command_names": ["f12", "sym-points"],
+                "function_module": "tepkit.functions.vasp.get_high_symmetry_points",
                 "function_name": "get_high_symmetry_points_2d",
                 "command_panel": "Get Data (2D)",
             },
             # Action
             {
                 "command_names": ["f22", "get-bz-kpoints"],
+                "function_module": "tepkit.functions.vasp.kpoints_tools",
                 "function_name": "get_bz_kpoints",
                 "command_panel": "Action",
             },
             {
                 "command_names": ["f90", "stop"],
+                "function_module": "tepkit.functions.vasp._system",
                 "function_name": "stop_vasp",
                 "command_panel": "Action",
             },
             {
                 "command_names": ["f91", "clear"],
+                "function_module": "tepkit.functions.vasp._system",
                 "function_name": "clear_outputs",
                 "command_panel": "Action",
             },
             # Plot
             {
                 "command_names": ["f31", "band-contour"],
+                "function_module": "tepkit.functions.vasp.band_contour",
                 "function_name": "band_contour",
                 "command_panel": "Plot",
                 "kwargs": {"no_args_is_help": True},
@@ -103,7 +112,7 @@ builtin_groups_data = [
     },
     {
         "group_names": ["c02", "phonopy"],
-        "group_module": "tepkit.functions.phonopy",
+        "group_module": "tepkit.functions.phonopy.rms",
         "group_help": "Phonopy tools.",
         "sub_commands": [
             {
@@ -114,7 +123,7 @@ builtin_groups_data = [
     },
     {
         "group_names": ["c03", "3ord", "thirdorder"],
-        "group_module": "tepkit.functions.thirdorder",
+        "group_module": "tepkit.functions.thirdorder.action",
         "group_help": "thirdorder tools.",
         "sub_commands": [
             {
@@ -134,23 +143,26 @@ builtin_groups_data = [
             },
             {
                 "command_names": ["f41", "vasp_sow"],
+                "function_module": "tepkit.functions.thirdorder.repost",
                 "function_name": "vasp_sow_3rd",
                 "command_panel": "thirdorder_vasp",
             },
             {
                 "command_names": ["f49", "vasp_reap"],
-                "function_name": "vasp_reap",
+                "function_module": "tepkit.functions.thirdorder.repost",
+                "function_name": "vasp_reap_3rd",
                 "command_panel": "thirdorder_vasp",
             },
             {
                 "command_names": ["rms"],
+                "function_module": "tepkit.functions.thirdorder.rms",
                 "function_name": "rms_command",
             },
         ],
     },
     {
         "group_names": ["c04", "4ord", "fourthorder"],
-        "group_module": "tepkit.functions.thirdorder",
+        "group_module": "tepkit.functions.thirdorder.action",
         "group_help": "fourthorder tools.",
         "sub_commands": [
             {
@@ -170,14 +182,21 @@ builtin_groups_data = [
             },
             {
                 "command_names": ["f41", "vasp_sow"],
+                "function_module": "tepkit.functions.thirdorder.repost",
                 "function_name": "vasp_sow_4th",
+                "command_panel": "fourthorder_vasp",
+            },
+            {
+                "command_names": ["f49", "vasp_reap"],
+                "function_module": "tepkit.functions.thirdorder.repost",
+                "function_name": "vasp_reap_4th",
                 "command_panel": "fourthorder_vasp",
             },
         ],
     },
     {
         "group_names": ["c05", "shengbte"],
-        "group_module": "tepkit.functions.shengbte",
+        "group_module": "tepkit.functions.shengbte.poscar_to_control",
         "group_help": "ShengBTE tools.",
         "sub_commands": [
             {
@@ -199,7 +218,7 @@ builtin_groups_data = [
     },
     {
         "group_names": ["c07", "mlip"],
-        "group_module": "tepkit.functions.mlip",
+        "group_module": "tepkit.functions.mlip.cfg_slice",
         "group_help": "MIP tools.",
         "kwargs": {"hidden": True},
         "sub_commands": [
@@ -215,7 +234,7 @@ builtin_groups_data = [
         "sub_commands": [
             {
                 "command_names": ["f01", "dp"],
-                "function_module": "tepkit.functions.direct",
+                "function_module": "tepkit.functions.direct.dp",
                 "function_name": "dp",
             },
         ],
@@ -224,7 +243,8 @@ builtin_groups_data = [
         "group_names": ["custom"],
         "group_module": "tepkit.functions.custom",
         "group_help": "Custom functions.",
-        "sub_commands": [],
+        "commands_from": "custom_commands_data",
+        "callback": "tepkit.cli.typer.app:custom_warning",
     },
 ]
 

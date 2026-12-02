@@ -116,7 +116,10 @@ class _BandContourPlotter(Plotter):
     def plot_tricontour(self, ax, *, colors, linewidths):
         """
         Plot the tricontour of the data.
+
+        [zh-CN]
         绘制二维等高线。
+        [/zh-CN]
         """
         return ax.tricontour(
             self.x, self.y, self.e,
@@ -129,7 +132,10 @@ class _BandContourPlotter(Plotter):
     def plot_tricontourf(self, ax, *, cmap=None, levels=256):
         """
         Plot the tricontourf of the data.
+
+        [zh-CN]
         绘制二维热力图。
+        [/zh-CN]
         """
         data_layer = ax.tricontourf(
             self.x, self.y, self.e,
@@ -142,7 +148,10 @@ class _BandContourPlotter(Plotter):
     def plot_tripcolor(self, ax):
         """
         Plot the tripcolor of the data.
+
+        [zh-CN]
         绘制二维三角面图。
+        [/zh-CN]
         """
         data_layer = ax.tripcolor(
             self.x, self.y, self.e,
@@ -154,7 +163,10 @@ class _BandContourPlotter(Plotter):
     def plot_colorbar(self, figure):
         """
         Plot the colorbar of the figure.
+
+        [zh-CN]
         绘制颜色条。
+        [/zh-CN]
         """
         # Create Colorbar
         colorbar_kwargs = self.config["colorbar_settings"]["colorbar_kwargs"]
@@ -248,8 +260,6 @@ class _BandContourPlotter(Plotter):
 
 _presets = {
     "none": {},
-    # Automatically recognize symmetry
-    "auto": {},
     # Plane group
     "p2mm": {
         "xyz_matrices": {
@@ -508,19 +518,12 @@ def band_contour(
     # Process `preset`
     preset = preset.lower()
     bravais_lattice_2d = None
-    match preset:
-        case "none":
-            pass
-        case "basic":
-            pass
-        case x if x in _presets.keys():
-            pass
-        case "auto":
-            bravais_lattice_2d = BravaisLattice2D.from_poscar(poscar, sym_prec=sym_prec)
-            preset = bravais_lattice_2d.to_string("short")
-        case _:
-            bravais_lattice_2d = BravaisLattice2D.from_string(preset)
-            preset = bravais_lattice_2d.to_string("short")
+    if preset == "auto":
+        bravais_lattice_2d = BravaisLattice2D.from_poscar(poscar, sym_prec=sym_prec)
+    elif preset in BravaisLattice2D.keys():
+        bravais_lattice_2d = BravaisLattice2D.from_string(preset)
+    if bravais_lattice_2d is not None:
+        preset = bravais_lattice_2d.name
     preset = _presets[preset]
 
     # Data Symetrization / 数据对称化

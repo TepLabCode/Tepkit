@@ -3,6 +3,7 @@ Provide simple 2D geometry helpers.
 
 [zh-CN]
 提供简单的二维几何辅助工具。
+[/zh-CN]
 """
 
 from dataclasses import dataclass
@@ -19,6 +20,7 @@ class Point2D:
     
     [zh-CN]
     表示二维平面中的一个点。
+    [/zh-CN]
     
     """
 
@@ -63,6 +65,7 @@ class Line2D:
     
     [zh-CN]
     使用隐式方程 ``Ax + By + C = 0`` 表示一条直线。
+    [/zh-CN]
     
     """
 
@@ -91,6 +94,7 @@ class Line2D:
         
         [zh-CN]
         由两个点构造一条直线。
+        [/zh-CN]
         
         :param p1: Start point.
         :param p2: End point.
@@ -110,6 +114,7 @@ class Line2D:
         
         [zh-CN]
         由一个点和斜率构造一条直线。
+        [/zh-CN]
         
         :param p: Point on the line.
         :param k: Line slope.
@@ -129,6 +134,7 @@ def perpendicular_bisector(p1: Point2D, p2: Point2D) -> Line2D:
     
     [zh-CN]
     返回两点连线的中垂线。
+    [/zh-CN]
     
     :param p1: First endpoint.
     :param p2: Second endpoint.
@@ -156,6 +162,7 @@ def intersection_point(l1: Line2D, l2: Line2D, decimal=15) -> Point2D | None:
     
     [zh-CN]
     返回两条直线的交点。
+    [/zh-CN]
     
     :param l1: First line.
     :param l2: Second line.
@@ -182,6 +189,7 @@ def rotate_matrix_2d(degree, to_3d=False):
     
     [zh-CN]
     返回二维旋转矩阵。
+    [/zh-CN]
     
     :param degree: Rotation angle in degrees.
     :param to_3d: Expand to ``3 x 3`` when ``True``.

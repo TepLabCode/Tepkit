@@ -114,7 +114,7 @@ def carrier_mobility_2d_i(
 
             \mu_i = \frac
             {e \hbar^3 C^\mathrm{(2D)}_{ii}}
-            { (k_{\mathrm{B}} T) (m_i)^{\frac{3}{2}} (m_j)^{\frac{1}{2}} {(E_1)}_i^2} \\
+            { (k_{\mathrm{B}} T) (m_i)^{\frac{3}{2}} (m_j)^{\frac{1}{2}} {(E_1)}_i^2}
 
     - ``lang``  (See Ref. Formula **26**) (Recommended)
         The modified version from Haifeng Lang that better accounts for anisotropy.
