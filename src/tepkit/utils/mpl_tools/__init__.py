@@ -1,11 +1,11 @@
 from matplotlib import pyplot as plt
-from tepkit import package_root
+from tepkit import PACKAGE_ROOT
 from tepkit.utils.mpl_tools.ticker_tools import (
     set_axes_ticker_formatter,
     set_axes_ticker_locator,
 )
 
-style_dir = package_root / "utils/mpl_tools/styles"
+style_dir = PACKAGE_ROOT / "utils/mpl_tools/styles"
 style_path = {
     "default": "default",
     "tepkit_basic": style_dir / "tepkit_basic.mplstyle",

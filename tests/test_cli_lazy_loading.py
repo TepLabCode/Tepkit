@@ -5,7 +5,7 @@ from textwrap import dedent
 
 from typer.testing import CliRunner
 
-from tepkit import package_root
+from tepkit import PACKAGE_ROOT
 from tepkit.cli.typer.app import app
 from tepkit.cli.typer.commands_data import builtin_commands_data, builtin_groups_data
 from tepkit.cli.typer.utils import AliasGroup
@@ -115,7 +115,7 @@ def test_imports_in_fresh_interpreter():
         assert check_jobs is import_module("tepkit.functions.thirdorder.check").check_jobs
         assert "tepkit.functions.thirdorder.rms" not in sys.modules
     """)
-    path = os.pathsep.join([str(package_root.parent), os.environ.get("PYTHONPATH", "")])
+    path = os.pathsep.join([str(PACKAGE_ROOT.parent), os.environ.get("PYTHONPATH", "")])
     subprocess.run(
         [sys.executable, "-c", script],
         env={**os.environ, "PYTHONPATH": path, "PYTHONIOENCODING": "utf-8"},

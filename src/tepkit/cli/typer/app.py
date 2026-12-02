@@ -8,7 +8,7 @@ Create the main Typer app and root callbacks.
 import sys
 
 import typer
-from tepkit import __version__, package_root
+from tepkit import __version__, PACKAGE_ROOT
 from tepkit.cli import logger
 from tepkit.cli.typer.commands_data import builtin_commands_data, builtin_groups_data
 from tepkit.cli.typer.docstring_to_typer import docstring_to_typer
@@ -92,11 +92,11 @@ def root(
     if version:  # 显示程序版本
         print(__version__)
     if whereis:  # 显示软件包路径
-        print(package_root)
+        print(PACKAGE_ROOT)
     if len(sys.argv) == 1:  # 如果没有任何子命令
         print("===== Tepkit Info =====")
         print(" Version :", __version__)
-        print(" Location:", package_root)
+        print(" Location:", PACKAGE_ROOT)
         print("===== Tepkit Help =====")
         print(context.get_help())
         # print("Please use -h or --help to show help.")

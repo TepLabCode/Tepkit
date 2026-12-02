@@ -8,8 +8,8 @@ It can be used as follows:
 
 ```python
 import matplotlib.pyplot as plt
-from tepkit import package_root
-plt.style.use(package_root / "utils/mpl_tools/styles/tepkit_basic.mplstyle")
+from tepkit import PACKAGE_ROOT
+plt.style.use(PACKAGE_ROOT / "utils/mpl_tools/styles/tepkit_basic.mplstyle")
 ```
 For more information, please check:
 

@@ -37,9 +37,9 @@ def get_color(name: str, style: str = "tepkit_smart") -> str:
 if __name__ == "__main__":
     import matplotlib.pyplot as plt
     import numpy as np
-    from tepkit import package_root
+    from tepkit import PACKAGE_ROOT
 
-    plt.style.use(package_root / "utils/mpl_tools/styles" / "tepkit_basic.mplstyle")
+    plt.style.use(PACKAGE_ROOT / "utils/mpl_tools/styles" / "tepkit_basic.mplstyle")
 
     def test1():
         cmap = get_colormap("tepkit_safe")

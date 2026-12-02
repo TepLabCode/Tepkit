@@ -195,13 +195,3 @@ class Eigenval(StructuredTextFile):
                     f"Unmatched {key}: {result.extra_data[key]} and {value}, use the first."
                 )
         result.df = pd.concat([result.df, other.df])
-
-
-if __name__ == "__main__":
-    from tepkit import paths
-
-    path = paths["test_files"] / "vasp_files/Bi2Te3-Band-3D-PBE/EIGENVAL"
-    eigenval = Eigenval.from_file(path)
-    print(eigenval.df)
-    eigenval.soc = False
-    print(eigenval.get_band("VBE"))
